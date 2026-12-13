@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Filter Date Picker</title>
+<meta name="claude:search" content="Clickable prototype of a date and time range filter on a dark security console Alerts screen. Pick a preset or open a calendar, type dates part by part and set start and end times, then apply the range to the alerts table. Looks like a dark admin dashboard with a side menu, KPI cards, a filter toolbar and a data table.">
+<link rel="stylesheet" href="kit/ds3.css">
+<style>
+/* Built on the DS3 kit (cynet-design skill): tokens, text styles, side menu, page header, KPI cards,
+   filter toolbar, table, buttons and form controls come from kit/ds3.css.
+   NEW: not yet in kit (DS3 node 31103:30880, Date Picker v2) = everything under "panel" below. */
+:root{
+  color-scheme:dark;
+  /* short aliases used by the picker CSS, all mapped to kit tokens */
+  --panel-bg:var(--bg-surface);
+  --shadow-panel:var(--shadow-dropdown);
+  --shadow-z24:var(--shadow-dropdown);
+  --in-range:var(--com-switch-on-disabled-highlight);
+  --menu-highlight:var(--menu-highlight-icon);
+  --btn-secondary:var(--btn-secondary-default);
+  --btn-primary:var(--btn-primary-default);
+  --btn-primary-disabled:var(--btn-primary-disabled);
+  --error-main:var(--status-error-main);
+  --error-highlight:var(--status-error-highlight);
+  --tree-hover:#54555f;            /* NEEDS TOKEN in the kit: tree-item hover */
+  --font:var(--font-family);
+}
+button,input,select{font:inherit;color:inherit}
+svg{flex:none}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+/* DS3 ✅ text styles under the names the picker uses */
+.h6{font:400 20px/28px var(--font-family)}
+.subtitle1{font:600 16px/24px var(--font-family)}
+.subtitle2{font:600 14px/18px var(--font-family)}
+.body2{font:400 14px/20px var(--font-family)}
+.caption{font:400 12px/14px var(--font-family)}
+:focus-visible{outline:2px solid var(--com-active);outline-offset:2px}
+
+/* ---------- product frame (kit template: identities-drawer; content: golden Alerts) ---------- */
+.frame{display:flex;min-height:100vh;background:var(--bg-default)}
+.sidemenu{align-self:stretch}
+.menu-item{cursor:pointer}
+.page-body{flex:1;min-width:0;display:flex;flex-direction:column}
+.page-header{padding-right:16px}
+.hdr-right{display:flex;align-items:center;gap:8px}
+.site-select{width:216px;color:var(--text-primary)}
+.site-select .site-ico{width:32px;height:32px;margin:-1px 0 -1px -3px;border-radius:4px;background:var(--btn-primary-default);display:flex;align-items:center;justify-content:center}
+.content{display:flex;flex-direction:column;gap:16px;padding:24px 16px 24px}
+.cards{display:flex;gap:8px}
+.cards .card{flex:1;min-width:0}
+.kpi-row{display:flex;gap:8px;flex-wrap:wrap}
+.filter-inputs{gap:8px;flex-wrap:wrap;height:auto}
+.search{width:567px;max-width:100%;flex:0 1 567px}
+.trig-wrap{position:relative;display:flex;min-width:0;max-width:100%}
+.dp-trigger{color:var(--text-primary);min-width:168px;max-width:100%;cursor:pointer;text-align:left}
+.dp-trigger:hover{border-color:var(--text-secondary)}
+.dp-trigger[aria-expanded="true"]{border-color:var(--com-active)}
+.dp-trigger .chev{transition:transform .15s ease}
+.dp-trigger[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.tooltip{position:absolute;top:calc(100% + 6px);left:0;z-index:30;background:var(--bg-dropdown);color:var(--text-primary);border-radius:4px;padding:6px 8px;box-shadow:var(--shadow-dropdown);white-space:nowrap;pointer-events:none}
+.tooltip[hidden]{display:none}
+.selections{flex-wrap:wrap;height:auto;min-height:40px;gap:8px 16px}
+.chip{border:0;cursor:pointer}
+.chip .cv{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip .x{display:inline-flex;border:0;background:none;padding:0;cursor:pointer}
+.list-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:40px}
+.list-bar .note{color:var(--text-tertiary)}
+.table{gap:16px}
+.th .label{padding-left:8px}
+.td{padding:0 8px}
+.td.c-time{padding-left:16px}
+.table-footer .count{color:var(--text-tertiary);font:400 12px/18px var(--font-family);margin-left:auto}
+@media (max-width:1099px){.sidemenu{display:none}}
+.filter-bar{position:relative}
+@media (min-width:840px){.trig-wrap .dp-panel{max-width:none;width:max-content}}
+@media (max-width:839px){.trig-wrap{position:static}}
+@media (max-width:760px){.c-host,.th.c-host,.c-status,.th.c-status{display:none}.cards .card:nth-child(n+3){display:none}}
+
+/* ---------- panel (Date Picker v2 layout: presets | From/To, calendar, times, helper) ---------- */
+.dp-panel{position:absolute;top:calc(100% + 4px);left:0;z-index:20;background:var(--panel-bg);border:1px solid var(--com-outline);border-radius:8px;box-shadow:var(--shadow-panel);display:flex;flex-direction:column;max-width:100%;overflow:visible}
+.dp-panel[hidden]{display:none}
+.dp-body{display:flex;min-width:0}
+.presets{width:152px;flex:none;border-right:1px solid var(--com-dividers);padding:5px 8px 8px;margin:0;list-style:none;display:flex;flex-direction:column;gap:4px}
+.presets li{margin:0}
+.preset{display:block;width:100%;text-align:left;height:28px;padding:0 8px;border:0;background:none;cursor:pointer;color:var(--text-secondary);border-radius:4px}
+.preset:hover{background:var(--tree-hover);color:var(--text-primary)}
+.preset[aria-pressed="true"]{background:var(--menu-selected);color:var(--text-white)}
+.preset:focus-visible{outline-offset:-2px}
+.dp-main{min-width:0;display:flex;flex-direction:column}
+/* From / To row (Text Input: label 12/14, 4px gap, 32px field, 10px helper placeholder) */
+.sel-row{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--com-dividers)}
+.sel-row .dpf{padding:8px 4px 14px 8px}
+.sel-row .dpf+.dpf{padding:8px 8px 14px 4px}
+.time-row{display:grid;grid-template-columns:1fr 1fr;column-gap:8px;padding:0 8px}
+.time-row .dpf{padding-bottom:10px}
+.dpf{position:relative;display:flex;flex-direction:column;gap:4px;min-width:0}
+.tlist{position:absolute;top:calc(100% - 6px);left:0;z-index:40;width:120px;max-height:232px;overflow-y:auto;background:var(--bg-dropdown);border:1px solid var(--com-outline);border-radius:4px;box-shadow:var(--shadow-dropdown);padding:7px;margin:0;list-style:none;display:flex;flex-direction:column;gap:4px}
+.tlist[hidden]{display:none}
+.titem{display:block;width:100%;height:28px;padding:4px 8px;text-align:left;border:0;border-radius:4px;background:none;color:var(--text-secondary);cursor:pointer;font-variant-numeric:tabular-nums}
+.titem:hover:not(:disabled){background:var(--tree-hover)}
+.titem[aria-selected="true"]{background:var(--menu-selected);color:var(--text-white)}
+.titem:disabled{color:var(--text-disabled);cursor:not-allowed}
+.titem.is-active{background:var(--tree-hover);box-shadow:inset 2px 0 0 var(--com-active)}
+.titem[aria-selected="true"].is-active{box-shadow:inset 2px 0 0 var(--text-white)}
+.tlist li[hidden]{display:none}
+.mlist{top:calc(100% - 10px);width:96px;max-height:400px}
+.flabel{color:var(--text-label)}
+.input{height:32px;display:flex;align-items:center;gap:8px;padding:0 8px;border:1px solid var(--com-outline);border-radius:4px;background:transparent;min-width:0;color:var(--text-secondary)}
+.input:hover{border-color:var(--text-secondary)}
+.input:focus-within{border-color:var(--com-active)}
+.input input{border:0;background:none;outline:none;min-width:0;padding:0;color:var(--text-secondary)}
+.input input:focus{color:var(--text-primary)}
+.input input::placeholder{color:var(--text-disabled)}
+.input.date{gap:0;cursor:text}
+.input.date .dseg{text-align:center;border-radius:2px;height:22px;font-variant-numeric:tabular-nums;text-transform:uppercase}
+.input.date .dseg.dd{width:24px}.input.date .dseg.mon{width:38px;margin:0 2px}.input.date .dseg.yy{width:42px}
+.input.date .dseg:focus{background:var(--menu-highlight)}
+.input .err-ico{display:none;color:var(--status-error-main);margin-left:auto}
+.dpf.is-error .input{border-color:var(--error-main)}
+.dpf.is-error .input .err-ico{display:block}
+.input.time{gap:0;cursor:text}
+.input.time input{width:22px;text-align:center;border-radius:2px;height:22px;font-variant-numeric:tabular-nums}
+.input.time input:focus{background:var(--menu-highlight)}
+.input.time .colon{padding:0 1px}
+
+/* calendar (Single month: 16px sides, 38px cells, 2px row gap) */
+.cal-area{padding:8px 16px}
+.cal{display:flex;gap:32px}
+.month{width:266px}
+.cal-head{display:flex;align-items:center;justify-content:space-between;height:32px}
+.cal-head .mid{display:flex;gap:8px}
+.cal-nav{width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;border:0;background:none;border-radius:4px;cursor:pointer;color:var(--icon-active)}
+.cal-nav:hover:not(:disabled){background:var(--com-hover)}
+.cal-nav:disabled{color:var(--text-disabled);cursor:not-allowed}
+.cal-nav-spacer{width:24px;height:24px}
+/* Month / Year: Secondary buttons that open a native list */
+.cal-select{appearance:none;-webkit-appearance:none;height:32px;border:0;border-radius:4px;background:var(--btn-secondary);color:var(--text-button-light,#fff);padding:0 16px;cursor:pointer;text-align:center;text-align-last:center}
+.cal-select:hover{background:var(--bg-dropdown)}
+.cal-select option{background:var(--bg-dropdown);color:var(--text-primary)}
+.grid{display:flex;flex-direction:column;gap:2px}
+.grid [role="row"]{display:grid;grid-template-columns:repeat(7,38px)}
+.wd{height:38px;display:flex;align-items:center;justify-content:center;color:var(--text-disabled);font-weight:500;line-height:18px}
+.cell{position:relative;width:38px;height:38px;display:flex;align-items:center;justify-content:center}
+.cell::before{content:"";position:absolute;inset:0;display:none;pointer-events:none}
+.cell.band-mid::before{display:block;background:var(--in-range)}
+.cell.band-start::before{display:block;left:50%;background:var(--in-range)}
+.cell.band-end::before{display:block;right:50%;background:var(--in-range)}
+.cell.pv-mid::before,.cell.pv-start::before,.cell.pv-end::before{display:block;background:var(--in-range);opacity:.6;border-top:1px dashed var(--com-active);border-bottom:1px dashed var(--com-active)}
+.cell.pv-start::before{left:50%}
+.cell.pv-end::before{right:50%}
+.out{color:var(--text-disabled)}
+.day{position:relative;z-index:1;width:36px;height:36px;border-radius:50%;border:1px solid transparent;background:none;cursor:pointer;color:var(--text-primary);padding:0;font-variant-numeric:tabular-nums}
+.day:hover{background:var(--com-hover)}
+.day.is-today{color:var(--text-brand)}
+.day.is-disabled{color:var(--text-disabled);cursor:not-allowed;background:none}
+.day.is-hover-end{border:1px dashed var(--com-active)}
+.day.is-selected{border-color:var(--com-active);background:var(--menu-selected);color:var(--text-white)}
+.day.is-error{background:var(--error-highlight);border-color:var(--error-main);color:var(--text-primary)}
+.day:focus-visible{outline:2px solid var(--com-active);outline-offset:-2px}
+.day.is-selected:focus-visible{outline-color:var(--text-white)}
+
+/* helper text: one row, fixed 2-line height so the panel never resizes */
+.msg-slot{height:52px;padding:8px 16px;overflow:hidden}
+.hrow{display:flex;align-items:flex-start;gap:5px;color:var(--text-secondary);line-height:18px}
+.hrow svg{color:var(--icon-weak);flex:none}
+.hrow.is-error{color:var(--text-error)}
+.hrow.is-error svg{color:var(--error-main)}
+.msg-slot .hrow.is-error:not(#dp-constraint)::before{content:"";flex:none;width:16px;height:16px;margin-top:1px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%23ff4842'/%3E%3Cpath d='M8 4.5v4.2' stroke='%2330313d' stroke-width='1.6' stroke-linecap='round'/%3E%3Ccircle cx='8' cy='11.2' r='.95' fill='%2330313d'/%3E%3C/svg%3E") no-repeat center}
+.hrow[hidden]{display:none}
+/* collapsed by default: presets only; "Date range" expands the right side */
+.dp-panel:not(.expanded) .dp-main,.dp-panel:not(.expanded) .dp-foot{display:none}
+.dp-panel:not(.expanded) .presets{border-right:0}
+@media (min-width:840px){.dp-main{width:298px}.dp-panel.two .dp-main{width:596px}}
+.dp-foot{display:flex;justify-content:flex-end;gap:8px;padding:12px 16px;border-top:1px solid var(--com-dividers)}
+.btn-primary:disabled{background:var(--btn-primary-disabled);color:var(--text-disabled);cursor:not-allowed}
+.btn-secondary:hover{background:var(--btn-secondary-hover)}
+
+/* narrow: presets above, one month */
+@media (max-width:839px){
+  .dp-panel{right:0}
+  .dp-body{flex-direction:column}
+  .presets{width:auto;border-right:0;border-bottom:1px solid var(--com-dividers);display:grid;grid-template-columns:1fr 1fr}
+  .dp-panel:not(.expanded) .presets{border-bottom:0}
+  .cal{justify-content:center}
+}
+
+/* ---------- prototype guide (not product UI) ---------- */
+.guide-btn{position:fixed;left:16px;bottom:16px;z-index:60;box-shadow:var(--shadow-dropdown)}
+.guide{position:fixed;left:16px;bottom:64px;z-index:60;width:360px;max-width:calc(100vw - 32px);max-height:calc(100vh - 96px);overflow:auto;background:var(--bg-surface);border:1px solid var(--com-outline);border-radius:8px;box-shadow:var(--shadow-dropdown);padding:16px}
+.guide[hidden]{display:none}
+.guide h2{margin:0 0 4px}.guide h3{margin:16px 0 8px}
+.guide .now{color:var(--text-tertiary);margin:0 0 12px}
+.seg-ctl{display:inline-flex;border:1px solid var(--com-outline);border-radius:4px;overflow:hidden}
+.seg-ctl button{height:28px;padding:0 12px;border:0;background:none;cursor:pointer;color:var(--text-secondary)}
+.seg-ctl button[aria-pressed="true"]{background:var(--menu-selected);color:var(--text-white)}
+.ctl-note{color:var(--text-tertiary);margin-top:6px}
+details.scen{border-top:1px solid var(--com-dividers);padding:8px 0}
+details.scen summary{cursor:pointer;font:600 14px/20px var(--font-family);color:var(--text-primary)}
+details.scen ol,details.scen ul{margin:6px 0 0;padding-left:18px;color:var(--text-secondary)}
+details.scen li{margin:2px 0}
+.kbd{font-family:inherit;font-size:12px;border:1px solid var(--com-outline);border-radius:3px;padding:0 4px;color:var(--text-primary)}
+@media (prefers-reduced-motion:reduce){.dp-trigger .chev{transition:none}}
+</style>
+
+</head>
+<body>
+<div class="frame">
+  <nav class="sidemenu" aria-label="Main">
+    <div class="sidemenu-header"><img src="kit/icons/logo.svg" width="98" height="24" alt="Cynet"></div>
+    <div class="sidemenu-items">
+      <div class="menu-item"><img class="i24" src="kit/icons/page/imgMenuIconsOverview24Px.svg" alt=""><span class="name">Overview</span></div>
+      <div class="menu-item selected"><img class="i24" src="kit/icons/page/imgMenuIconsAlerts24Px1.svg" alt=""><span class="name">Alerts</span></div>
+      <div class="menu-item"><img class="i24" src="kit/icons/page/imgMenuIconsForensic24Px.svg" alt=""><span class="name">Forensic</span><img class="i16" src="kit/icons/expand-right-16.svg" alt=""></div>
+      <div class="menu-item"><img class="i24" src="kit/icons/page/imgMenuIconsSiem24Px.svg" alt=""><span class="name">SIEM</span><img class="i16" src="kit/icons/expand-right-16.svg" alt=""></div>
+      <div class="menu-divider"></div>
+      <div class="menu-item"><img class="i24" src="kit/icons/page/imgHosts24Px.svg" alt=""><span class="name">Endpoints</span><img class="i16" src="kit/icons/expand-right-16.svg" alt=""></div>
+      <div class="menu-item"><img class="i24" src="kit/icons/page/imgAiIcons24Px.svg" alt=""><span class="name">AI Security <span class="badge badge-beta">Beta</span></span></div>
+      <div class="menu-item"><img class="i24" src="kit/icons/page/imgIdentityProtection24Px.svg" alt=""><span class="name">Identity Security</span><img class="i16" src="kit/icons/expand-right-16.svg" alt=""></div>
+      <div class="menu-item"><img class="i24" src="kit/icons/page/imgMenuIconsSspm24Px.svg" alt=""><span class="name">SAAS &amp; Cloud</span></div>
+      <div class="menu-item"><img class="i24" src="kit/icons/page/imgEmail24Px.svg" alt=""><span class="name">Email security</span></div>
+      <div class="menu-divider"></div>
+      <div class="menu-item"><img class="i24" src="kit/icons/page/imgMenuIconsActions24Px.svg" alt=""><span class="name">Actions &amp; Automations</span><img class="i16" src="kit/icons/expand-right-16.svg" alt=""></div>
+      <div class="menu-item"><img class="i24" src="kit/icons/page/imgMenuIconsReports24Px.svg" alt=""><span class="name">Reports</span><img class="i16" src="kit/icons/expand-right-16.svg" alt=""></div>
+      <div class="menu-item"><img class="i24" src="kit/icons/page/imgMenuIconsAudit24Px.svg" alt=""><span class="name">Audit</span></div>
+      <div class="menu-item"><img class="i24" src="kit/icons/page/imgMenuIconsSettings24Px.svg" alt=""><span class="name">Settings</span><img class="i16" src="kit/icons/expand-right-16.svg" alt=""></div>
+    </div>
+  </nav>
+
+  <main class="page-body">
+    <header class="page-header">
+      <div class="page-title-block"><h1 class="page-title" style="margin:0">Alerts</h1></div>
+      <div class="hdr-right">
+        <div class="control select site-select"><span class="site-ico"><img class="i24" src="kit/icons/page/imgSite24Px.svg" alt=""></span><span class="val">Customer A1.2</span><i class="ico ico-chevron-down"></i></div>
+        <button class="btn btn-icon" type="button" aria-label="Download"><i class="ico ico-export" style="color:var(--icon-default)"></i></button>
+      </div>
+    </header>
+
+    <div class="content">
+      <!-- KPI strip (golden Alerts: 4 cards) -->
+      <div class="cards">
+        <div class="card">
+          <div class="card-title"><div class="card-icon"><img class="i16" src="kit/icons/page/imgMenuIconsAlerts24Px1.svg" alt=""></div><div class="card-title-text">Needs your attention</div></div>
+          <div class="card-slot"><div style="display:flex;flex-direction:column;gap:12px"><div class="kpi-big" style="color:var(--text-warning)">48</div><div class="kpi-sub">Critical and high open alerts</div></div></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><div class="card-icon"><img class="i16" src="kit/icons/page/imgAlerts16Px.svg" alt=""></div><div class="card-title-text">Detected last 30 days</div></div>
+          <div class="card-slot"><div style="display:flex;flex-direction:column;gap:12px">
+            <div class="kpi-big">784</div>
+            <div class="kpi-row">
+              <div class="kpi-small"><div class="v"><i style="background:var(--severity-critical-fg)"></i>212</div><div class="l">Critical</div></div>
+              <div class="kpi-small"><div class="v"><i style="background:var(--severity-high-fg)"></i>167</div><div class="l">High</div></div>
+              <div class="kpi-small"><div class="v"><i style="background:var(--severity-medium-fg)"></i>254</div><div class="l">Medium</div></div>
+              <div class="kpi-small"><div class="v"><i style="background:var(--severity-low-fg)"></i>151</div><div class="l">Low</div></div>
+            </div></div></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><div class="card-icon"><img class="i16" src="kit/icons/page/imgHosts16Px.svg" alt=""></div><div class="card-title-text">Open alerts by type</div></div>
+          <div class="card-slot"><div style="display:flex;flex-direction:column;gap:12px">
+            <div class="kpi-big">323</div>
+            <div class="kpi-row">
+              <div class="kpi-small"><div class="v"><i style="background:var(--dataviz-2)"></i>87</div><div class="l">Hosts</div></div>
+              <div class="kpi-small"><div class="v"><i style="background:var(--dataviz-3)"></i>123</div><div class="l">Users</div></div>
+              <div class="kpi-small"><div class="v"><i style="background:var(--dataviz-4)"></i>60</div><div class="l">Files</div></div>
+              <div class="kpi-small"><div class="v"><i style="background:var(--dataviz-1)"></i>52</div><div class="l">Networks</div></div>
+            </div></div></div>
+        </div>
+      </div>
+
+      <!-- Filter toolbar (golden Alerts: search L-40, filter button, time select L-40 with calendar icon) -->
+      <div class="filter-bar">
+        <div class="filter-inputs" role="toolbar" aria-label="Filters">
+          <label class="control search"><i class="ico ico-search"></i><input type="text" placeholder="Search for Alert Name, Alert ID, Hostname, Username, Network, Process, Group" aria-label="Search alerts"></label>
+          <button class="btn filter-btn" type="button" aria-label="Filters, 2 applied"><img class="i16" src="kit/icons/page/imgFilterNew16Px.svg" alt=""><span class="counter">2</span></button>
+          <div class="fb-wrap trig-wrap">
+            <button type="button" class="control select dp-trigger" id="time-trigger" aria-haspopup="dialog" aria-expanded="false" aria-controls="dp-panel" aria-describedby="time-tooltip">
+              <img class="i16" src="kit/icons/page/imgCalendarToday16Px.svg" alt="">
+              <span class="sr-only">Time range: </span><span class="val" id="time-trigger-text">Last 24 hours</span>
+              <i class="ico ico-chevron-down chev"></i>
+            </button>
+            <div class="tooltip caption" role="tooltip" id="time-tooltip" hidden></div>
+        <!-- Date Picker panel -->
+        <div class="dp-panel" id="dp-panel" role="dialog" aria-modal="false" aria-label="Select time range" hidden>
+          <div class="dp-body">
+            <ul class="presets" id="dp-presets" aria-label="Presets"></ul>
+            <div class="dp-main">
+              <!-- From / To dates (Text Input x2), divider below -->
+              <div class="sel-row">
+                <div class="dpf" id="start-date-field">
+                  <span class="flabel caption" id="start-date-label">From</span>
+                  <div class="input date" role="group" aria-labelledby="start-date-label" id="start-date-group">
+                    <input id="start-date-dd" class="dseg dd" data-side="start" data-seg="d" inputmode="numeric" autocomplete="off" placeholder="DD" aria-label="From date, day">
+                    <input id="start-date-mon" class="dseg mon" data-side="start" data-seg="mon" autocomplete="off" spellcheck="false" placeholder="MON" aria-label="From date, month">
+                    <input id="start-date-yy" class="dseg yy" data-side="start" data-seg="y" inputmode="numeric" autocomplete="off" placeholder="YYYY" aria-label="From date, year">
+                    <i class="ico ico-error err-ico" aria-hidden="true"></i>
+                  </div>
+                </div>
+                <div class="dpf" id="end-date-field">
+                  <span class="flabel caption" id="end-date-label">To</span>
+                  <div class="input date" role="group" aria-labelledby="end-date-label" id="end-date-group">
+                    <input id="end-date-dd" class="dseg dd" data-side="end" data-seg="d" inputmode="numeric" autocomplete="off" placeholder="DD" aria-label="To date, day">
+                    <input id="end-date-mon" class="dseg mon" data-side="end" data-seg="mon" autocomplete="off" spellcheck="false" placeholder="MON" aria-label="To date, month">
+                    <input id="end-date-yy" class="dseg yy" data-side="end" data-seg="y" inputmode="numeric" autocomplete="off" placeholder="YYYY" aria-label="To date, year">
+                    <i class="ico ico-error err-ico" aria-hidden="true"></i>
+                  </div>
+                </div>
+              </div>
+              <div class="cal-area">
+                <div class="cal" id="dp-cal"></div>
+              </div>
+              <!-- Start time / End time (Text Input x2) -->
+              <div class="time-row">
+                <div class="dpf" id="start-time-field">
+                  <span class="flabel caption" id="start-time-label">Start time</span>
+                  <div class="input time" role="group" aria-labelledby="start-time-label" id="start-time-group">
+                    <input id="start-time-hh" class="seg" data-side="start" data-seg="h" inputmode="numeric" autocomplete="off" placeholder="HH" aria-label="Start time, hours">
+                    <span class="colon" aria-hidden="true">:</span>
+                    <input id="start-time-mm" class="seg" data-side="start" data-seg="m" inputmode="numeric" autocomplete="off" placeholder="MM" aria-label="Start time, minutes">
+                    <i class="ico ico-error err-ico" aria-hidden="true"></i>
+                  </div>
+                  <ul class="tlist" id="start-time-list" role="listbox" aria-label="Start time options" hidden></ul>
+                </div>
+                <div class="dpf" id="end-time-field">
+                  <span class="flabel caption" id="end-time-label">End time</span>
+                  <div class="input time" role="group" aria-labelledby="end-time-label" id="end-time-group">
+                    <input id="end-time-hh" class="seg" data-side="end" data-seg="h" inputmode="numeric" autocomplete="off" placeholder="HH" aria-label="End time, hours">
+                    <span class="colon" aria-hidden="true">:</span>
+                    <input id="end-time-mm" class="seg" data-side="end" data-seg="m" inputmode="numeric" autocomplete="off" placeholder="MM" aria-label="End time, minutes">
+                    <i class="ico ico-error err-ico" aria-hidden="true"></i>
+                  </div>
+                  <ul class="tlist" id="end-time-list" role="listbox" aria-label="End time options" hidden></ul>
+                </div>
+              </div>
+              <!-- helper text: one row, fixed height. Shows the constraint, or the first error in its place -->
+              <div class="msg-slot" id="dp-helper" role="alert">
+                <div class="hrow caption" id="dp-constraint">
+                  <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8 7.2v4M8 4.8v.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                  <span>Up to 30 days. 24-hour time, in UTC (placeholder).</span>
+                </div>
+                <div class="hrow caption is-error" id="dp-inline" hidden>End must be after start.</div>
+                <div class="hrow caption is-error" id="start-date-help" hidden></div>
+                <div class="hrow caption is-error" id="start-time-help" hidden></div>
+                <div class="hrow caption is-error" id="end-date-help" hidden></div>
+                <div class="hrow caption is-error" id="end-time-help" hidden></div>
+              </div>
+            </div>
+          </div>
+          <div class="dp-foot">
+            <button type="button" class="btn btn-secondary btn-h32" id="dp-cancel">Cancel</button>
+            <button type="button" class="btn btn-primary btn-h32" id="dp-apply">Apply</button>
+          </div>
+        </div>
+      </div>
+
+        </div>
+        <div class="selections" id="selections" aria-label="Applied filters"></div>
+      </div>
+
+      <!-- List: kit table (the golden Alerts card list is not in the kit yet) -->
+      <div class="list-bar">
+        <span class="caption note" id="results-line"></span>
+        <button class="btn btn-ghost btn-h40" type="button">Customize Columns<img class="i16" src="kit/icons/page/imgChevronDown16Px1.svg" alt=""></button>
+      </div>
+      <div class="table" role="table" aria-label="Alerts (mock data)">
+        <div class="thead" role="row">
+          <div class="th c-time" role="columnheader" style="width:220px"><span class="label">Last Seen</span><span class="btn btn-icon-24"><img class="i16" src="kit/icons/page/imgFilterNew16Px1.svg" alt=""></span></div>
+          <div class="th" role="columnheader" style="flex:1;min-width:0"><span class="label">Alert Name</span><span class="btn btn-icon-24"><img class="i16" src="kit/icons/page/imgFilterNew16Px1.svg" alt=""></span></div>
+          <div class="th" role="columnheader" style="width:120px"><span class="label">Severity</span><span class="btn btn-icon-24"><img class="i16" src="kit/icons/page/imgFilterNew16Px1.svg" alt=""></span></div>
+          <div class="th c-host" role="columnheader" style="width:160px"><span class="label">Host</span><span class="btn btn-icon-24"><img class="i16" src="kit/icons/page/imgFilterNew16Px1.svg" alt=""></span></div>
+          <div class="th c-status" role="columnheader" style="width:120px"><span class="label">Status</span><span class="btn btn-icon-24"><img class="i16" src="kit/icons/page/imgFilterNew16Px1.svg" alt=""></span></div>
+        </div>
+        <div class="tbody" id="results-rows"></div>
+      </div>
+      <div class="table-footer">
+        <button class="btn btn-link" type="button"><img class="i16" src="kit/icons/page/imgReload16Px.svg" alt="">Refresh</button>
+        <div class="dt" style="font-size:12px"><span class="d" style="line-height:18px">Updated:</span><span style="color:var(--text-primary)" id="upd-d"></span><span style="color:var(--text-secondary);display:inline-flex;gap:4px"><span id="upd-t"></span><span>UTC</span></span></div>
+        <span class="count" id="results-count"></span>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Prototype guide (not product UI) -->
+<button type="button" class="btn btn-secondary btn-h32 guide-btn" id="guide-btn" aria-expanded="false" aria-controls="guide" data-keep-open>Prototype guide</button>
+<aside class="guide" id="guide" aria-label="Prototype controls and scenarios" data-keep-open hidden>
+  <h2 class="subtitle1">Prototype guide</h2>
+  <p class="caption now" id="now-line"></p>
+  <div class="caption" id="layout-label" style="margin-bottom:6px;color:var(--text-label)">Calendar layout</div>
+  <div class="seg-ctl" role="group" aria-labelledby="layout-label">
+    <button type="button" id="layout-1" aria-pressed="true">1 month</button>
+    <button type="button" id="layout-2" aria-pressed="false">2 months</button>
+  </div>
+  <div class="caption ctl-note" id="layout-note">Works while the panel is open. Under 840px wide the panel always shows 1 month.</div>
+  <h3 class="subtitle2">Scenarios to try</h3>
+      <details class="scen" open><summary>1. Apply a preset</summary><ol class="caption">
+        <li>Open the time trigger, click <b>Last 4 hours</b>.</li>
+        <li>Panel closes; trigger and chip read "Last 4 hours".</li>
+        <li>The panel opens with the presets list only. Reopen: the preset is selected.</li></ol></details>
+      <details class="scen"><summary>2. Date range across days</summary><ol class="caption">
+        <li>Click <b>Date range</b>: From/To, the calendar and the times open on the right. A date range you applied reopens expanded.</li>
+        <li>Click a day, then a later day (30 days or fewer).</li>
+        <li>Start gets 00:00, end gets 23:59 (or the current time if the end is today). Hover shows the preview band.</li>
+        <li>Type new times, then <b>Apply</b>. Trigger: "03 NOV 2026 09:00 – 05 NOV 2026 18:30". Hover it for the full value with seconds and time zone.</li></ol></details>
+      <details class="scen"><summary>3. Same-day range</summary><ol class="caption">
+        <li>Click the same day twice (single-day state).</li>
+        <li>Set 09:00 and 18:30, Apply. Trigger: "03 NOV 2026 09:00 – 18:30".</li></ol></details>
+      <details class="scen"><summary>4. End before start</summary><ol class="caption">
+        <li>Make a same-day range, then type an End time earlier than the Start time.</li>
+        <li>The To date shows the error (End time instead, when both dates are the same day); no red day in the calendar. The message replaces the helper line at the bottom (the panel doesn't grow) and Apply is disabled.</li>
+        <li>Or type a To date before the From date.</li></ol></details>
+      <details class="scen"><summary>5. More than 30 days</summary><ol class="caption">
+        <li>Go back two months with ‹ (or use the month button), click a start day, then click a day in this month.</li>
+        <li>The "Up to 30 days" constraint line turns red and Apply is disabled.</li></ol></details>
+      <details class="scen"><summary>6. Typing a time</summary><ol class="caption">
+        <li>Click the End time hours and type <span class="kbd">1</span><span class="kbd">8</span>: focus jumps to minutes. Type <span class="kbd">3</span><span class="kbd">0</span>.</li>
+        <li><span class="kbd">↑</span>/<span class="kbd">↓</span> step the focused segment; <span class="kbd">Tab</span> moves between segments.</li>
+        <li>Or pick from the list that opens under the field (30-minute steps). <span class="kbd">Alt</span>+<span class="kbd">↓</span> opens it from the keyboard, <span class="kbd">Esc</span> closes it.</li>
+        <li>Type <span class="kbd">2</span><span class="kbd">5</span> in hours: invalid time format error.</li>
+        <li>Press <span class="kbd">Enter</span> in any field to apply when valid.</li></ol></details>
+      <details class="scen"><summary>7. Typing a date</summary><ol class="caption">
+        <li>Click From: the day part is selected. Type <span class="kbd">8</span>: it becomes 08 and moves to the month.</li>
+        <li>Type <span class="kbd">1</span><span class="kbd">2</span> or <span class="kbd">D</span>: DEC. Then type the year. <span class="kbd">.</span> or <span class="kbd">/</span> also moves to the next part.</li>
+        <li>Click the month part: the month list opens. Type <span class="kbd">J</span>: it shows JAN, JUN, JUL with JAN highlighted. <span class="kbd">U</span><span class="kbd">L</span> narrows to JUL and moves on; <span class="kbd">Enter</span> or <span class="kbd">Tab</span> takes the highlighted one.</li>
+        <li><span class="kbd">↑</span>/<span class="kbd">↓</span> step the focused part (or move in the open list). Pasting "8.12.2026" fills all three.</li>
+        <li>Type 31 FEB: "Enter a valid date (DD MON YYYY)."</li></ol></details>
+      <details class="scen"><summary>8. Future is blocked</summary><ol class="caption">
+        <li>Days after today are disabled; › stops at the current month.</li>
+        <li>Pick today as the end and type a time later than now: "Can't be later than now."</li></ol></details>
+      <details class="scen"><summary>9. Cancel, Esc, click outside</summary><ol class="caption">
+        <li>Change anything, then press <span class="kbd">Esc</span>, click Cancel, or click outside the panel.</li>
+        <li>The trigger keeps the last applied value.</li></ol></details>
+      <details class="scen"><summary>10. Keyboard only</summary><ol class="caption">
+        <li>Tab into the calendar. Arrows move by day, <span class="kbd">PgUp</span>/<span class="kbd">PgDn</span> by month, <span class="kbd">Home</span>/<span class="kbd">End</span> to week start/end, <span class="kbd">Enter</span> selects.</li>
+        <li>Closing returns focus to the trigger.</li></ol></details>
+      <details class="scen"><summary>11. Clear filters</summary><ol class="caption">
+        <li>Apply a date range, then click <b>Clear filters</b>. Time resets to "Last 24 hours"; the time chip has no X.</li>
+        <li>Clicking the time chip opens the picker.</li></ol></details>
+      <details class="scen"><summary>Not in this prototype</summary><ul class="caption">
+        <li>Seconds granularity (HH:MM:SS) variant.</li>
+        <li>Retention min date and "Disabled with reason" tooltip.</li>
+        <li>Recently used (phase 2). Final copy pending Mila; time zone pending decision.</li></ul></details>
+    </aside>
+  <div class="sr-only" aria-live="polite" id="dp-live"></div>
+</div>
+
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const MIN=6e4, DAY=864e5, MAX_RANGE=30*DAY, MIN_YEAR=2020;
+const MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const MONTHS_FULL=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const WEEKDAYS=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const PRESETS=[
+  {id:"15m",label:"Last 15 minutes",ms:15*MIN},
+  {id:"1h",label:"Last 1 hour",ms:60*MIN},
+  {id:"4h",label:"Last 4 hours",ms:240*MIN},
+  {id:"24h",label:"Last 24 hours",ms:DAY},
+  {id:"7d",label:"Last 7 days",ms:7*DAY},
+  {id:"30d",label:"Last 30 days",ms:30*DAY}
+];
+const DEFAULT_PRESET="24h";
+
+/* ---- time helpers (all UTC, matching the "Times shown in UTC" line) ---- */
+const now=()=>Date.now();
+const floorMin=ms=>Math.floor(ms/MIN)*MIN;
+const dayStart=ms=>Math.floor(ms/DAY)*DAY;
+const parts=ms=>{const d=new Date(ms);return {y:d.getUTCFullYear(),m:d.getUTCMonth(),d:d.getUTCDate(),dow:d.getUTCDay(),h:d.getUTCHours(),mi:d.getUTCMinutes(),s:d.getUTCSeconds()};};
+const pad=n=>String(n).padStart(2,"0");
+const MON=MONTHS.map(x=>x.toUpperCase());
+const fmtDate=ms=>{const p=parts(ms);return pad(p.d)+" "+MON[p.m]+" "+p.y;};   // DS3 Date&Time: DD MON YYYY
+const hm=ms=>{const p=parts(ms);return pad(p.h)+":"+pad(p.mi);};
+const hms=ms=>{const p=parts(ms);return pad(p.h)+":"+pad(p.mi)+":"+pad(p.s);};
+const longDay=ms=>{const p=parts(ms);return WEEKDAYS[p.dow]+", "+MONTHS_FULL[p.m]+" "+p.d+", "+p.y;};
+const monthIdx=ms=>{const p=parts(ms);return p.y*12+p.m;};
+const idxToYM=i=>({y:Math.floor(i/12),m:i%12});
+function parseDate(str){
+  // only the format we use: DD MON YYYY (the field fills MON from a number or letters)
+  const m=/^\s*(\d{1,2}) ([A-Za-z]{3}) (\d{4})\s*$/.exec(str);
+  if(!m) return null;
+  const mi=MON.indexOf(m[2].toUpperCase());
+  if(mi<0) return null;
+  const y=+m[3], d=+m[1];
+  const ms=Date.UTC(y,mi,d);
+  const p=parts(ms);
+  if(p.y!==y||p.m!==mi||p.d!==d) return null;
+  return ms;
+}
+
+/* ---- state ---- */
+let applied={kind:"preset",id:DEFAULT_PRESET};
+let isOpen=false;
+let draftPreset=DEFAULT_PRESET;   // preset id or "custom"
+let layoutMonths=1;
+let viewIdx=monthIdx(now());      // left-most visible month index (y*12+m)
+let focusDay=dayStart(now());
+let hoverDay=null;
+let otherFilters=[{id:"sev",label:"Severity",value:"High"},{id:"st",label:"Status",value:"Open"}];
+
+const narrowMQ=window.matchMedia("(max-width: 839px)");
+const effMonths=()=>narrowMQ.matches?1:layoutMonths;
+const curIdx=()=>monthIdx(now());
+
+/* ---- segmented date field (DD MON YYYY): F[side].date reads/writes it like one input ---- */
+function dateFacade(side){
+  const dd=$(side+"-date-dd"), mon=$(side+"-date-mon"), yy=$(side+"-date-yy"), group=$(side+"-date-group"), segs=[dd,mon,yy];
+  return {
+    dd,mon,yy,group,segs,
+    get value(){ const v=segs.map(x=>x.value.trim()); return v.every(x=>x==="")?"":v.join(" "); },
+    set value(v){
+      const m=/^(\d{1,2}) ([A-Za-z]{3}) (\d{4})$/.exec(v||"");
+      if(m){dd.value=pad(+m[1]);mon.value=m[2].toUpperCase();yy.value=m[3];}else segs.forEach(x=>x.value="");
+    },
+    get editing(){ return group.contains(document.activeElement); },
+    focus(){ dd.focus(); }, select(){},
+    setAttribute(k,v){ segs.forEach(x=>x.setAttribute(k,v)); }
+  };
+}
+
+/* ---- elements ---- */
+const trigger=$("time-trigger"), trigText=$("time-trigger-text"), tooltip=$("time-tooltip");
+const panel=$("dp-panel"), presetList=$("dp-presets"), cal=$("dp-cal");
+const applyBtn=$("dp-apply"), cancelBtn=$("dp-cancel"), live=$("dp-live");
+const F={
+  start:{date:dateFacade("start"),hh:$("start-time-hh"),mm:$("start-time-mm"),dateField:$("start-date-field"),timeField:$("start-time-field"),dateHelp:$("start-date-help"),timeHelp:$("start-time-help"),name:"Start"},
+  end:{date:dateFacade("end"),hh:$("end-time-hh"),mm:$("end-time-mm"),dateField:$("end-date-field"),timeField:$("end-time-field"),dateHelp:$("end-date-help"),timeHelp:$("end-time-help"),name:"End"}
+};
+const announce=t=>{live.textContent="";setTimeout(()=>{live.textContent=t;},30);};
+
+/* ---- applied value display ---- */
+function resolve(a){
+  if(a.kind==="preset"){const p=PRESETS.find(x=>x.id===a.id);const e=now();return {start:e-p.ms,end:e};}
+  return {start:a.start,end:a.end};
+}
+function displayText(a){
+  if(a.kind==="preset") return PRESETS.find(x=>x.id===a.id).label;
+  const s=parts(a.start), e=parts(a.end);
+  const d=p=>pad(p.d)+" "+MON[p.m]+" "+p.y;
+  if(dayStart(a.start)===dayStart(a.end)) return d(s)+" "+hm(a.start)+" – "+hm(a.end);
+  return d(s)+" "+hm(a.start)+" – "+d(e)+" "+hm(a.end);
+}
+function fullText(a){
+  const r=resolve(a);
+  return (a.kind==="preset"?displayText(a)+": ":"")+fmtDate(r.start)+" "+hms(r.start)+" UTC – "+fmtDate(r.end)+" "+hms(r.end)+" UTC";
+}
+function renderApplied(){
+  const t=displayText(applied);
+  trigText.textContent=t;
+  // selections row
+  const sel=$("selections"); sel.innerHTML="";
+  const tc=document.createElement("button");
+  tc.type="button";tc.className="chip";tc.id="chip-time";
+  tc.setAttribute("aria-label","Time range: "+t+". Open the time range picker");
+  tc.innerHTML='<b>Time range:</b><span class="cv"></span>';
+  tc.querySelector(".cv").textContent=t;
+  tc.addEventListener("click",()=>{ if(!isOpen) openPanel(); });
+  sel.appendChild(tc);
+  otherFilters.forEach(f=>{
+    const c=document.createElement("span");c.className="chip";c.style.cursor="default";
+    c.innerHTML='<b></b><span class="cv"></span><button type="button" class="x" id="chip-x-'+f.id+'"><img class="i16" src="kit/icons/page/imgClose16Px.svg" alt=""></button>';
+    c.querySelector("b").textContent=f.label+":";c.querySelector(".cv").textContent=f.value;
+    const x=c.querySelector(".x");x.setAttribute("aria-label","Remove "+f.label+" filter");
+    x.addEventListener("click",()=>{otherFilters=otherFilters.filter(o=>o.id!==f.id);renderApplied();trigger.focus();});
+    sel.appendChild(c);
+  });
+  const clr=document.createElement("button");clr.type="button";clr.className="btn btn-link";clr.id="clear-filters";clr.textContent="Clear filters";
+  clr.addEventListener("click",()=>{
+    if(isOpen) closePanel(false);
+    otherFilters=[];applied={kind:"preset",id:DEFAULT_PRESET};renderApplied();
+    announce("Filters cleared. Time range reset to Last 24 hours.");
+    trigger.focus();
+  });
+  sel.appendChild(clr);
+  renderResults();
+}
+function renderResults(){
+  const r=resolve(applied), n=now();
+  $("results-line").textContent="Showing alerts last seen from "+fmtDate(r.start)+" "+hm(r.start)+" to "+fmtDate(r.end)+" "+hm(r.end)+" UTC. Mock data.";
+  $("upd-d").textContent=fmtDate(n);$("upd-t").textContent=hms(n);
+  const rows=$("results-rows");rows.innerHTML="";
+  const names=["Suspicious PowerShell execution","New admin account created","Outbound connection to rare domain","Credential dumping attempt","Malicious file quarantined"];
+  const sev=[["High","high"],["Medium","medium"],["Low","low"],["Critical","critical"],["Medium","medium"]];
+  const hosts=["prod-web-01","fin-laptop-22","api-gateway","dc-02","hr-desktop-07"];
+  const st=["Open","In Progress","Open","Open","Close"];
+  const span=r.end-r.start;
+  for(let i=0;i<5;i++){
+    const t=r.end-Math.round(span*(i*0.21+0.03));
+    const d=document.createElement("div");d.className="trow";d.setAttribute("role","row");
+    d.innerHTML='<div class="td c-time" role="cell" style="width:220px"><span class="dt"><span class="d"></span><span class="t"><span></span><span>UTC</span></span></span></div>'
+      +'<div class="td" role="cell" style="flex:1;min-width:0"><span class="ellipsis"></span></div>'
+      +'<div class="td" role="cell" style="width:120px"><span class="sev sev-sm"></span></div>'
+      +'<div class="td c-host" role="cell" style="width:160px"><img class="i16" src="kit/icons/page/imgHosts16Px.svg" alt=""><span class="ellipsis"></span></div>'
+      +'<div class="td c-status" role="cell" style="width:120px"></div>';
+    d.querySelector(".dt .d").textContent=fmtDate(t);d.querySelector(".dt .t span").textContent=hms(t);
+    d.children[1].firstChild.textContent=names[i];
+    const sv=d.querySelector(".sev");sv.classList.add("sev-"+sev[i][1]);sv.textContent=sev[i][0];
+    d.children[3].lastChild.textContent=hosts[i];
+    d.children[4].textContent=st[i];
+    rows.appendChild(d);
+  }
+  $("results-count").textContent="1-5 of 5";
+}
+/* ---- tooltip ---- */
+function showTip(){ if(isOpen) return; tooltip.textContent=fullText(applied); tooltip.hidden=false; }
+function hideTip(){ tooltip.hidden=true; }
+trigger.addEventListener("mouseenter",showTip);
+trigger.addEventListener("mouseleave",hideTip);
+trigger.addEventListener("focus",()=>{ if(trigger.matches(":focus-visible")) showTip(); });
+trigger.addEventListener("blur",hideTip);
+
+/* ---- presets ---- */
+function renderPresets(){
+  presetList.innerHTML="";
+  const add=(id,label)=>{
+    const li=document.createElement("li");
+    const b=document.createElement("button");b.type="button";b.className="preset body2";b.id="preset-"+id;b.textContent=label;
+    b.setAttribute("aria-pressed",String(draftPreset===id));
+    b.addEventListener("click",()=>onPreset(id));
+    li.appendChild(b);presetList.appendChild(li);
+  };
+  PRESETS.forEach(p=>add(p.id,p.label));
+  add("custom","Date range");
+}
+function setPreset(id){
+  draftPreset=id;
+  presetList.querySelectorAll(".preset").forEach(b=>b.setAttribute("aria-pressed",String(b.id==="preset-"+id)));
+}
+function onPreset(id){
+  if(id==="custom"){ setPreset("custom"); panel.classList.add("expanded"); F.start.date.focus(); F.start.date.select(); announce("Date range. Select a start date."); return; }
+  applied={kind:"preset",id};
+  closePanel(true);
+  renderApplied();
+  announce("Time range set to "+displayText(applied)+".");
+}
+
+/* ---- fields ---- */
+function setField(side,day,minutes){
+  const f=F[side];
+  f.date.value=fmtDate(day);
+  f.hh.value=pad(Math.floor(minutes/60));f.mm.value=pad(minutes%60);
+}
+function clearField(side){const f=F[side];f.date.value="";f.hh.value="";f.mm.value="";}
+function defaultMinutes(side,day){
+  if(side==="start") return 0;
+  const n=now();
+  return day===dayStart(n)?Math.floor((floorMin(n)-day)/MIN):23*60+59;
+}
+function readField(side){
+  const f=F[side];
+  const txt=f.date.value.trim(), h=f.hh.value, m=f.mm.value;
+  const r={empty:txt==="",day:null,t:null,ms:null,dateErr:null,timeErr:null};
+  const partial=txt!==""&&f.date.segs.some(x=>x.value.trim()==="");
+  const typing=txt!==""&&(partial||!MON.includes(f.date.mon.value)||f.date.yy.value.length<4);
+  if(typing&&f.date.editing){ r.empty=false; }
+  else if(partial){ r.dateErr="Enter a full date (DD MON YYYY)."; }
+  else if(txt){
+    const d=parseDate(txt);
+    if(d==null) r.dateErr="Enter a valid date (DD MON YYYY).";
+    else if(d>dayStart(now())) r.dateErr="Can't be in the future.";
+    else r.day=d;
+  }
+  if(!(h===""&&m===""&&r.empty)){
+    const hn=parseInt(h,10), mn=parseInt(m,10);
+    if(h===""||m===""||isNaN(hn)||isNaN(mn)||hn>23||mn>59) r.timeErr="Enter a valid 24-hour time (HH:MM).";
+    else r.t=hn*60+mn;
+  }
+  if(r.day!=null&&r.t!=null) r.ms=r.day+r.t*MIN;
+  return r;
+}
+function validate(){
+  const s=readField("start"), e=readField("end"), n=now();
+  if(s.ms!=null&&s.ms>n&&!s.timeErr) s.timeErr="Can't be later than now.";
+  if(e.ms!=null&&e.ms>n&&!e.timeErr) e.timeErr="Can't be later than now.";
+  let rangeErr=false, spanErr=false, hint=null;
+  if(s.ms!=null&&e.ms!=null){
+    if(e.ms<=s.ms) rangeErr=true;
+    else if(e.ms-s.ms>MAX_RANGE) spanErr=true;
+  }
+  if(s.empty) hint="Select a start date.";
+  else if(e.empty&&!s.dateErr) hint="Select an end date.";
+  const valid=s.ms!=null&&e.ms!=null&&!s.dateErr&&!s.timeErr&&!e.dateErr&&!e.timeErr&&!rangeErr&&!spanErr;
+  return {s,e,rangeErr,spanErr,hint,valid};
+}
+function setFieldState(fieldEl,inputs,helpEl,msg,label,extraError,describedExtra){
+  const err=!!msg||!!extraError;
+  fieldEl.classList.toggle("is-error",err);
+  if(msg){helpEl.textContent=label+": "+msg;helpEl.hidden=false;}else{helpEl.hidden=true;helpEl.textContent="";}
+  const desc=[];
+  if(msg) desc.push(helpEl.id);
+  if(describedExtra) desc.push(describedExtra);
+  desc.push("dp-constraint");
+  inputs.forEach(i=>{i.setAttribute("aria-invalid",String(err));i.setAttribute("aria-describedby",desc.join(" "));});
+}
+function update(){
+  const v=validate();
+  setFieldState(F.start.dateField,[F.start.date],F.start.dateHelp,v.s.dateErr,"From");
+  setFieldState(F.start.timeField,[F.start.hh,F.start.mm],F.start.timeHelp,v.s.timeErr,"Start time");
+  // range errors mark one field only: the To date, or End time when both dates are the same day
+  const sameDay=v.e.day!=null&&v.e.day===v.s.day;
+  setFieldState(F.end.dateField,[F.end.date],F.end.dateHelp,v.e.dateErr,"To",(v.rangeErr&&!sameDay)||v.spanErr,v.rangeErr&&!sameDay?"dp-inline":null);
+  setFieldState(F.end.timeField,[F.end.hh,F.end.mm],F.end.timeHelp,v.e.timeErr,"End time",v.rangeErr&&sameDay,v.rangeErr&&sameDay?"dp-inline":null);
+  $("dp-inline").hidden=!v.rangeErr;
+  // one helper row: the first error (range, then fields in order) replaces the constraint line;
+  // range too long has no message of its own, the constraint line turns red
+  let shown=false;
+  ["dp-inline","start-date-help","start-time-help","end-date-help","end-time-help"].forEach(id=>{const el=$(id);if(!el.hidden){if(shown)el.hidden=true;else shown=true;}});
+  $("dp-constraint").hidden=shown;
+  ["start","end"].forEach(sd=>{if(!F[sd].list.hidden)refreshList(sd,false);});
+  $("dp-constraint").classList.toggle("is-error",v.spanErr);
+  applyBtn.disabled=!v.valid;
+  paintDays(v);
+  return v;
+}
+function ensureVisible(day){
+  const i=monthIdx(day), n=effMonths();
+  if(i<viewIdx) viewIdx=i;
+  else if(i>viewIdx+n-1) viewIdx=i-(n-1);
+  clampView();
+}
+function clampView(){
+  const n=effMonths(), maxLeft=curIdx()-(n-1), minLeft=MIN_YEAR*12;
+  if(viewIdx>maxLeft) viewIdx=maxLeft;
+  if(viewIdx<minLeft) viewIdx=minLeft;
+}
+function fieldEdited(side,fromDate){
+  setPreset("custom");
+  if(fromDate){
+    const f=F[side], d=parseDate(f.date.value);
+    if(d!=null&&d<=dayStart(now())){
+      if(f.hh.value===""&&f.mm.value===""){const mins=defaultMinutes(side,d);f.hh.value=pad(Math.floor(mins/60));f.mm.value=pad(mins%60);}
+      const before=viewIdx;ensureVisible(d);focusDay=d;
+      if(before!==viewIdx){renderCalendar();return;}
+    }
+  }
+  update();
+}
+["start","end"].forEach(side=>{
+  const f=F[side];
+  wireDateSegments(side);
+  document.getElementById(side+"-time-label").addEventListener("click",()=>f.hh.focus());
+  [["h",f.hh,f.mm],["m",f.mm,f.hh]].forEach(([seg,inp,other])=>{
+    const max=seg==="h"?23:59;
+    inp.addEventListener("focus",()=>setTimeout(()=>inp.select(),0));
+    inp.addEventListener("keydown",ev=>{
+      if(ev.key==="Escape"&&!f.list.hidden){ev.preventDefault();ev.stopPropagation();f.list.hidden=true;return;}
+      if(ev.altKey&&ev.key==="ArrowDown"){ev.preventDefault();openList(side);return;}
+      if(ev.key==="ArrowUp"||ev.key==="ArrowDown"){
+        ev.preventDefault();
+        let v=parseInt(inp.value,10);
+        if(isNaN(v)||v>max) v=0; else v=(v+(ev.key==="ArrowUp"?1:-1)+max+1)%(max+1);
+        inp.value=pad(v);inp.select();fieldEdited(side);
+      }else if(seg==="m"&&ev.key==="Backspace"&&inp.value===""){ev.preventDefault();other.focus();}
+      else if(seg==="m"&&ev.key==="ArrowLeft"&&inp.selectionStart===0&&inp.selectionEnd===0){ev.preventDefault();other.focus();}
+      else if(seg==="h"&&ev.key==="ArrowRight"&&inp.selectionStart===inp.value.length){ev.preventDefault();other.focus();}
+      else if(seg==="h"&&(ev.key===":"||ev.key===".")){ev.preventDefault();other.focus();}
+    });
+    inp.addEventListener("input",()=>{
+      const raw=inp.value.replace(/\D/g,"");
+      if(seg==="h"&&raw.length>=4){inp.value=raw.slice(0,2);other.value=raw.slice(2,4);fieldEdited(side);return;}
+      let d=raw.slice(-2);
+      if(raw.length>2) d=raw.slice(0,2);
+      inp.value=d;
+      if(seg==="h"){
+        if(d.length===1&&+d>2){inp.value="0"+d;other.focus();}
+        else if(d.length===2) other.focus();
+      }
+      fieldEdited(side);
+    });
+    inp.addEventListener("blur",()=>{if(inp.value.length===1){inp.value="0"+inp.value;update();}});
+  });
+  // time list (Tree List, 30-minute steps): opens on click, typing keeps working
+  const list=$(side+"-time-list"), group=$(side+"-time-group");
+  f.list=list;
+  for(let k=0;k<48;k++){
+    const mins=k*30, li=document.createElement("li"), b=document.createElement("button");
+    li.setAttribute("role","presentation");
+    b.type="button";b.className="titem body2";b.tabIndex=-1;b.setAttribute("role","option");b.dataset.min=mins;
+    b.textContent=pad(Math.floor(mins/60))+":"+pad(mins%60);
+    li.appendChild(b);list.appendChild(li);
+  }
+  list.addEventListener("pointerdown",ev=>ev.preventDefault());
+  list.addEventListener("click",ev=>{
+    const b=ev.target.closest(".titem");if(!b||b.disabled)return;
+    const m=+b.dataset.min;f.hh.value=pad(Math.floor(m/60));f.mm.value=pad(m%60);
+    list.hidden=true;fieldEdited(side);
+  });
+  group.addEventListener("click",ev=>{if(!ev.target.matches("input"))f.hh.focus();openList(side);});
+  group.addEventListener("focusout",ev=>{if(!group.contains(ev.relatedTarget))list.hidden=true;});
+});
+function wireDateSegments(side){
+  // Outlook-style segments: entering a part selects it, the first keystroke replaces it,
+  // a full part moves on; "." "/" "-" or space moves on too (ignored right after an auto-move)
+  const D=F[side].date, {dd,mon,yy,group}=D, order=[dd,mon,yy];
+  const st=new Map(order.map(x=>[x,{buf:"",auto:false}]));
+  const go=(inp,auto)=>{inp.focus();inp.select();const k=st.get(inp);k.buf="";k.auto=!!auto;};
+  const next=(inp,auto)=>{const i=order.indexOf(inp);if(i<2)go(order[i+1],auto);};
+  const prev=inp=>{const i=order.indexOf(inp);if(i>0)go(order[i-1]);};
+  const edited=()=>fieldEdited(side,true);
+  const isSep=k=>k==="."||k==="/"||k==="-"||k===" "||k===",";
+  $(side+"-date-label").addEventListener("click",()=>go(dd));
+  // month list (Tree List): opens on click or Alt+↓, and filters as you type (autocomplete)
+  const field=group.parentElement, ml=document.createElement("ul");
+  ml.className="tlist mlist";ml.id=side+"-mon-list";ml.setAttribute("role","listbox");ml.setAttribute("aria-label",(side==="start"?"From":"To")+" month options");ml.hidden=true;
+  MON.forEach((m,i)=>{const li=document.createElement("li");li.setAttribute("role","presentation");
+    const b=document.createElement("button");b.type="button";b.tabIndex=-1;b.className="titem body2";b.id=side+"-mon-opt-"+i;b.setAttribute("role","option");b.dataset.i=i;b.textContent=m;
+    li.appendChild(b);ml.appendChild(li);});
+  field.appendChild(ml);
+  mon.setAttribute("aria-haspopup","listbox");mon.setAttribute("aria-controls",ml.id);mon.setAttribute("aria-expanded","false");
+  let act=-1;
+  const opts=()=>[...ml.querySelectorAll(".titem")];
+  const visible=()=>opts().filter(b=>!b.parentElement.hidden&&!b.disabled);
+  function candidates(){
+    const buf=st.get(mon).buf;
+    if(/^\d+$/.test(buf)) return buf==="1"?[0,9,10,11]:buf==="0"?[0,1,2,3,4,5,6,7,8]:[];
+    if(/^[A-Z]+$/.test(buf)) return MON.map((m,i)=>m.startsWith(buf)?i:-1).filter(i=>i>=0);
+    return MON.map((m,i)=>i);
+  }
+  function setAct(i){act=i;opts().forEach(b=>b.classList.toggle("is-active",+b.dataset.i===i));
+    if(i>=0){const b=$(side+"-mon-opt-"+i);mon.setAttribute("aria-activedescendant",b.id);b.scrollIntoView({block:"nearest"});}else mon.removeAttribute("aria-activedescendant");}
+  function showMon(){
+    const c=candidates(), t=parts(now()), y=parseInt(yy.value,10), cur=MON.indexOf(mon.value);
+    opts().forEach(b=>{const i=+b.dataset.i;b.parentElement.hidden=!c.includes(i);b.disabled=y===t.y&&i>t.m;b.setAttribute("aria-selected",String(i===cur));});
+    ml.style.left=(mon.getBoundingClientRect().left-field.getBoundingClientRect().left-8)+"px";
+    ["start","end"].forEach(sd=>{F[sd].list.hidden=true;});
+    ml.hidden=false;mon.setAttribute("aria-expanded","true");
+    const v=visible(), typed=st.get(mon).buf!=="";
+    setAct(typed?(v[0]?+v[0].dataset.i:-1):(cur>=0&&v.some(b=>+b.dataset.i===cur)?cur:(v[0]?+v[0].dataset.i:-1)));
+  }
+  function hideMon(){if(ml.hidden)return;ml.hidden=true;mon.setAttribute("aria-expanded","false");setAct(-1);}
+  function pickMon(i,move){mon.value=MON[i];st.get(mon).buf="";hideMon();edited();if(move)next(mon,true);}
+  D.hideMon=hideMon;
+  ml.addEventListener("pointerdown",ev=>ev.preventDefault());
+  ml.addEventListener("click",ev=>{const b=ev.target.closest(".titem");if(!b||b.disabled)return;pickMon(+b.dataset.i,true);});
+  mon.addEventListener("click",()=>{if(ml.hidden)showMon();else hideMon();});
+  mon.addEventListener("blur",()=>hideMon());
+  mon.addEventListener("keydown",ev=>{
+    if(ev.altKey&&ev.key==="ArrowDown"){ev.preventDefault();ev.stopImmediatePropagation();showMon();return;}
+    if(ml.hidden) return;
+    const v=visible().map(b=>+b.dataset.i), pos=v.indexOf(act);
+    if(ev.key==="ArrowDown"||ev.key==="ArrowUp"){ev.preventDefault();ev.stopImmediatePropagation();if(v.length)setAct(v[(pos+(ev.key==="ArrowDown"?1:-1)+v.length)%v.length]);}
+    else if(ev.key==="Enter"){ev.preventDefault();ev.stopImmediatePropagation();ev.stopPropagation();if(act>=0)pickMon(act,true);else hideMon();}
+    else if(ev.key==="Tab"&&!ev.shiftKey){if(act>=0&&st.get(mon).buf!=="")pickMon(act,false);hideMon();}
+    else if(ev.key==="Escape"){ev.preventDefault();ev.stopImmediatePropagation();ev.stopPropagation();hideMon();}
+  });
+  group.addEventListener("mousedown",ev=>{if(!ev.target.matches("input")){ev.preventDefault();go(dd);}});
+  order.forEach(inp=>{
+    inp.addEventListener("focus",()=>{inp.select();const k=st.get(inp);k.buf="";});
+    inp.addEventListener("mouseup",ev=>{ev.preventDefault();inp.select();});
+    inp.addEventListener("keydown",ev=>{
+      const k=st.get(inp), key=ev.key;
+      if(ev.metaKey||ev.ctrlKey||ev.altKey) return;
+      if(key==="Backspace"||key==="Delete"){ev.preventDefault();if(inp.value===""&&key==="Backspace"&&inp!==dd){prev(inp);return;}inp.value="";k.buf="";edited();if(inp===mon&&!ml.hidden)showMon();return;}
+      if(key==="ArrowLeft"){ev.preventDefault();prev(inp);return;}
+      if(key==="ArrowRight"){ev.preventDefault();next(inp);return;}
+      if(key==="ArrowUp"||key==="ArrowDown"){
+        ev.preventDefault();const up=key==="ArrowUp"?1:-1, t=parts(now());
+        if(inp===dd){let v=parseInt(dd.value,10);v=isNaN(v)?t.d:((v-1+up+31)%31)+1;dd.value=pad(v);}
+        else if(inp===mon){let i=MON.indexOf(mon.value);i=i<0?t.m:(i+up+12)%12;mon.value=MON[i];}
+        else{let v=parseInt(yy.value,10);yy.value=String(isNaN(v)?t.y:Math.min(t.y,Math.max(MIN_YEAR,v+up)));}
+        inp.select();k.buf="";edited();return;
+      }
+      if(key.length!==1) return;          // Tab, Enter, Escape keep their usual job
+      ev.preventDefault();
+      feed(inp,key);
+    });
+    // text inserted without key events (mobile keyboards, dictation, autofill): same rules, char by char
+    inp.addEventListener("beforeinput",ev=>{
+      if(ev.inputType==="insertFromPaste") return;
+      if(ev.inputType&&ev.inputType.startsWith("insert")&&ev.data){
+        ev.preventDefault();
+        let cur=inp;
+        for(const c of ev.data) cur=feed(cur,c)||cur;
+      }
+    });
+    inp.addEventListener("paste",ev=>{
+      const t=(ev.clipboardData||window.clipboardData).getData("text").trim();
+      const m=/^(\d{1,2})[.\/\- ]+(\d{1,2}|[A-Za-z]{3,9})[.\/\- ]+(\d{2}|\d{4})$/.exec(t);
+      ev.preventDefault();
+      if(!m) return;
+      const mi=/^\d/.test(m[2])?(+m[2])-1:MON.findIndex(x=>m[2].toUpperCase().startsWith(x));
+      dd.value=pad(+m[1]);mon.value=MON[mi]||"";yy.value=m[3].length===2?"20"+m[3]:m[3];
+      go(yy);edited();
+    });
+  });
+  // one typed character into a part; returns the part that has focus afterwards
+  function feed(inp,key){
+      const k=st.get(inp), ch=key.toUpperCase();
+      if(isSep(key)){ if(k.auto&&k.buf===""){k.auto=false;return inp;} if(inp.value!==""){next(inp);} return document.activeElement; }
+      if(inp===dd){
+        if(!/\d/.test(ch)) return inp;
+        k.buf=(k.buf+ch).slice(-2);
+        if(k.buf.length===1){ if(+k.buf>3){dd.value=pad(+k.buf);next(dd,true);} else {dd.value=k.buf;} }
+        else{ const n=+k.buf; if(n>=1&&n<=31){dd.value=pad(n);next(dd,true);} else {k.buf=ch;dd.value=ch;} }
+      }else if(inp===mon){
+        if(/\d/.test(ch)){
+          k.buf=/^\d+$/.test(k.buf)?(k.buf+ch).slice(-2):ch;
+          if(k.buf.length===1){ if(+k.buf>=2){mon.value=MON[+k.buf-1];k.buf="";hideMon();next(mon,true);} else {mon.value=k.buf;showMon();} }
+          else{ const n=+k.buf; if(n>=1&&n<=12){mon.value=MON[n-1];k.buf="";hideMon();next(mon,true);} else {k.buf=ch;mon.value=ch;showMon();} }
+        }else if(/[A-Z]/.test(ch)){
+          let letters=(/^[A-Z]+$/.test(k.buf)?k.buf:"")+ch;
+          let hits=MON.filter(x=>x.startsWith(letters));
+          if(!hits.length){letters=ch;hits=MON.filter(x=>x.startsWith(letters));}
+          if(!hits.length) return inp;
+          k.buf=letters;
+          if(hits.length===1){mon.value=hits[0];k.buf="";hideMon();next(mon,true);} else {mon.value=letters;showMon();}
+        }
+      }else{
+        if(!/\d/.test(ch)) return inp;
+        k.buf=(k.buf+ch).slice(0,4);yy.value=k.buf;
+        if(k.buf.length===4){k.buf="";yy.select();}
+      }
+      edited();
+      return document.activeElement;
+  }
+  group.addEventListener("focusout",ev=>{
+    if(group.contains(ev.relatedTarget)) return;
+    if(/^\d$/.test(dd.value)&&+dd.value>0) dd.value=pad(+dd.value);
+    if(/^\d$/.test(mon.value)&&+mon.value>=1) mon.value=MON[+mon.value-1];
+    if(/^[A-Z]{1,2}$/.test(mon.value)){const h=MON.find(x=>x.startsWith(mon.value));if(h)mon.value=h;}
+    st.get(mon).buf="";hideMon();
+    if(yy.value.length===2) yy.value="20"+yy.value;
+    fieldEdited(side,true);
+  });
+}
+function openList(side){
+  ["start","end"].forEach(sd=>{if(sd!==side)F[sd].list.hidden=true;});
+  F[side].list.hidden=false;refreshList(side,true);
+}
+function refreshList(side,scroll){
+  const f=F[side], h=parseInt(f.hh.value,10), m=parseInt(f.mm.value,10);
+  const cur=isNaN(h)||isNaN(m)?null:h*60+m;
+  const d=parseDate(f.date.value), today=dayStart(now());
+  const nowMin=d===today?Math.floor((now()-today)/MIN):null;
+  let target=null;
+  f.list.querySelectorAll(".titem").forEach(b=>{
+    const v=+b.dataset.min;
+    b.setAttribute("aria-selected",String(v===cur));
+    b.disabled=nowMin!=null&&v>nowMin;
+    if(cur!=null&&v===Math.floor(cur/30)*30) target=b;
+  });
+  if(scroll){const t=target||f.list.querySelector('.titem[data-min="480"]');f.list.scrollTop=Math.max(0,t.parentElement.offsetTop-f.list.clientHeight/2+14);}
+}
+
+/* ---- calendar ---- */
+function svgChevron(dir){
+  return dir==="l"?'<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 4L6 8l4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+                  :'<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+}
+function renderCalendar(){
+  const activeId=document.activeElement&&cal.contains(document.activeElement)?document.activeElement.id:null;
+  clampView();
+  const n=effMonths(), cur=curIdx(), cy=parts(now()).y;
+  panel.classList.toggle("two",n===2);
+  cal.innerHTML="";
+  for(let i=0;i<n;i++){
+    const idx=viewIdx+i, ym=idxToYM(idx);
+    const wrap=document.createElement("div");wrap.className="month";
+    const head=document.createElement("div");head.className="cal-head";
+    // prev
+    if(i===0){const b=document.createElement("button");b.type="button";b.className="cal-nav";b.id="cal-prev";b.setAttribute("aria-label","Previous month");b.innerHTML=svgChevron("l");b.disabled=viewIdx<=MIN_YEAR*12;b.addEventListener("click",()=>{viewIdx--;renderCalendar();});head.appendChild(b);}
+    else{const s=document.createElement("span");s.className="cal-nav-spacer";head.appendChild(s);}
+    const mid=document.createElement("div");mid.className="mid";
+    const ms=document.createElement("select");ms.className="cal-select m body2";ms.id="cal-month-"+i;ms.setAttribute("aria-label","Month"+(n>1?" ("+(i===0?"left":"right")+")":""));
+    MONTHS.forEach((mn,k)=>{const o=document.createElement("option");o.value=k;o.textContent=mn.toUpperCase();o.disabled=ym.y*12+k>cur;if(k===ym.m)o.selected=true;ms.appendChild(o);});
+    const ys=document.createElement("select");ys.className="cal-select y body2";ys.id="cal-year-"+i;ys.setAttribute("aria-label","Year"+(n>1?" ("+(i===0?"left":"right")+")":""));
+    for(let y=MIN_YEAR;y<=cy;y++){const o=document.createElement("option");o.value=y;o.textContent=y;if(y===ym.y)o.selected=true;ys.appendChild(o);}
+    const onSel=()=>{let t=(+ys.value)*12+(+ms.value);if(t>cur)t=cur;viewIdx=t-i;renderCalendar();};
+    ms.addEventListener("change",onSel);ys.addEventListener("change",onSel);
+    mid.appendChild(ms);mid.appendChild(ys);head.appendChild(mid);
+    if(i===n-1){const b=document.createElement("button");b.type="button";b.className="cal-nav";b.id="cal-next";b.setAttribute("aria-label","Next month");b.innerHTML=svgChevron("r");b.disabled=viewIdx+n-1>=cur;b.addEventListener("click",()=>{viewIdx++;renderCalendar();});head.appendChild(b);}
+    else{const s=document.createElement("span");s.className="cal-nav-spacer";head.appendChild(s);}
+    wrap.appendChild(head);
+    // grid
+    const grid=document.createElement("div");grid.className="grid";grid.setAttribute("role","grid");
+    grid.setAttribute("aria-label",MONTHS_FULL[ym.m]+" "+ym.y);
+    const hr=document.createElement("div");hr.setAttribute("role","row");
+    ["S","M","T","W","T","F","S"].forEach((w,k)=>{const c=document.createElement("div");c.className="wd caption";c.setAttribute("role","columnheader");c.setAttribute("aria-label",WEEKDAYS[k]);c.textContent=w;hr.appendChild(c);});
+    grid.appendChild(hr);
+    const first=Date.UTC(ym.y,ym.m,1), lead=parts(first).dow;
+    for(let r=0;r<6;r++){
+      const row=document.createElement("div");row.setAttribute("role","row");
+      for(let c=0;c<7;c++){
+        const day=first+(r*7+c-lead)*DAY, p=parts(day);
+        const cell=document.createElement("div");cell.className="cell";cell.setAttribute("role","gridcell");
+        if(p.m!==ym.m){const s=document.createElement("span");s.className="out caption";s.textContent=p.d;s.setAttribute("aria-hidden","true");cell.appendChild(s);}
+        else{
+          const b=document.createElement("button");b.type="button";b.className="day caption";b.dataset.day=day;b.id="day-"+p.y+"-"+pad(p.m+1)+"-"+pad(p.d);b.textContent=p.d;
+          cell.appendChild(b);
+        }
+        row.appendChild(cell);
+      }
+      grid.appendChild(row);
+    }
+    wrap.appendChild(grid);cal.appendChild(wrap);
+  }
+  update();
+  if(activeId){const el=document.getElementById(activeId);if(el)el.focus();else{const f=cal.querySelector('button.day[tabindex="0"]');if(f)f.focus();}}
+}
+function paintDays(v){
+  const today=dayStart(now());
+  const sDay=v.s.day, eDay=v.e.day;
+  const pickingEnd=sDay!=null&&v.e.empty;
+  const btns=[...cal.querySelectorAll("button.day")];
+  if(!btns.length) return;
+  const vis=new Set(btns.map(b=>+b.dataset.day));
+  if(!vis.has(focusDay)) focusDay=vis.has(eDay)?eDay:vis.has(sDay)?sDay:vis.has(today)?today:+btns[0].dataset.day;
+  const rangeOk=sDay!=null&&eDay!=null&&!v.rangeErr;
+  btns.forEach(b=>{
+    const x=+b.dataset.day, cell=b.parentElement;
+    const dis=x>today, isS=x===sDay, isE=eDay!=null&&x===eDay;
+    const err=false, badEnd=v.rangeErr&&isE;   // no red day in the calendar: the field and the message carry the error
+    let band="";
+    if(rangeOk&&eDay>sDay){if(isS)band="band-start";else if(isE)band="band-end";else if(x>sDay&&x<eDay)band="band-mid";}
+    let pv="";
+    if(pickingEnd&&hoverDay!=null&&hoverDay>sDay){if(x===sDay)pv="pv-start";else if(x===hoverDay)pv="pv-end";else if(x>sDay&&x<hoverDay)pv="pv-mid";}
+    cell.className="cell "+band+" "+pv;
+    const sel=(isS||isE)&&!err;
+    b.className="day caption"+(dis?" is-disabled":"")+(x===today?" is-today":"")+(sel?" is-selected":"")+(isS&&isE&&!err?" is-single":"")+(err?" is-error":"")+(pv==="pv-end"?" is-hover-end":"");
+    b.tabIndex=x===focusDay?0:-1;
+    if(dis) b.setAttribute("aria-disabled","true"); else b.removeAttribute("aria-disabled");
+    if(x===today) b.setAttribute("aria-current","date"); else b.removeAttribute("aria-current");
+    const flags=[];
+    if(x===today) flags.push("today");
+    if(isS&&isE&&!err) flags.push("start and end date");
+    else{ if(isS) flags.push("start date"); if(isE) flags.push(badEnd?"end date, invalid":"end date"); }
+    if(band==="band-mid") flags.push("in range");
+    if(dis) flags.push("unavailable");
+    b.setAttribute("aria-label",longDay(x)+(flags.length?", "+flags.join(", "):""));
+    cell.setAttribute("aria-selected",String(sel||band==="band-mid"));
+  });
+}
+function pickDay(x){
+  const today=dayStart(now());
+  if(x>today){announce("Unavailable. Future dates can't be selected.");return;}
+  setPreset("custom");
+  const s=readField("start"), endEmpty=F.end.date.value.trim()==="";
+  if(s.day!=null&&endEmpty&&x>=s.day){
+    setField("end",x,defaultMinutes("end",x));
+    announce("End date, "+MONTHS_FULL[parts(x).m]+" "+parts(x).d+".");
+  }else{
+    setField("start",x,0);clearField("end");
+    announce("Start date, "+MONTHS_FULL[parts(x).m]+" "+parts(x).d+". Select an end date.");
+  }
+  hoverDay=null;focusDay=x;update();
+}
+cal.addEventListener("click",ev=>{const b=ev.target.closest("button.day");if(b)pickDay(+b.dataset.day);});
+cal.addEventListener("mouseover",ev=>{
+  const b=ev.target.closest("button.day");
+  const d=b&&!b.classList.contains("is-disabled")?+b.dataset.day:null;
+  if(d!==hoverDay){hoverDay=d;paintDays(validate());}
+});
+cal.addEventListener("mouseleave",()=>{if(hoverDay!=null){hoverDay=null;paintDays(validate());}});
+cal.addEventListener("focusin",ev=>{
+  const b=ev.target.closest&&ev.target.closest("button.day");
+  if(b){focusDay=+b.dataset.day;const d=b.classList.contains("is-disabled")?null:focusDay;if(d!==hoverDay){hoverDay=d;paintDays(validate());}}
+});
+cal.addEventListener("keydown",ev=>{
+  const b=ev.target.closest&&ev.target.closest("button.day");
+  if(!b) return;
+  const x=+b.dataset.day, p=parts(x);
+  let t=null;
+  switch(ev.key){
+    case "ArrowLeft":t=x-DAY;break;
+    case "ArrowRight":t=x+DAY;break;
+    case "ArrowUp":t=x-7*DAY;break;
+    case "ArrowDown":t=x+7*DAY;break;
+    case "Home":t=x-p.dow*DAY;break;
+    case "End":t=x+(6-p.dow)*DAY;break;
+    case "PageUp":case "PageDown":{
+      const idx=p.y*12+p.m+(ev.key==="PageUp"?-1:1), ym=idxToYM(idx);
+      const last=parts(Date.UTC(ym.y,ym.m+1,0)).d;
+      t=Date.UTC(ym.y,ym.m,Math.min(p.d,last));break;}
+    case "Enter":case " ":ev.preventDefault();pickDay(x);return;
+    default:return;
+  }
+  ev.preventDefault();
+  const cur=idxToYM(curIdx());
+  const maxDay=Date.UTC(cur.y,cur.m+1,0), minDay=Date.UTC(MIN_YEAR,0,1);
+  if(t>maxDay)t=maxDay; if(t<minDay)t=minDay;
+  focusDay=t;
+  const before=viewIdx;ensureVisible(t);
+  if(before!==viewIdx){renderCalendar();}
+  else paintDays(validate());
+  const nb=cal.querySelector('button.day[data-day="'+t+'"]');
+  if(nb)nb.focus();
+});
+
+/* ---- open / close / apply ---- */
+function openPanel(){
+  isOpen=true;hideTip();
+  draftPreset=applied.kind==="preset"?applied.id:"custom";
+  renderPresets();
+  panel.classList.toggle("expanded",draftPreset==="custom");
+  const r=resolve(applied);
+  const s=applied.kind==="preset"?floorMin(r.start):r.start, e=applied.kind==="preset"?floorMin(r.end):r.end;
+  setField("start",dayStart(s),Math.round((s-dayStart(s))/MIN));
+  setField("end",dayStart(e),Math.round((e-dayStart(e))/MIN));
+  viewIdx=monthIdx(e)-(effMonths()-1);
+  focusDay=dayStart(e);hoverDay=null;
+  panel.hidden=false;
+  trigger.setAttribute("aria-expanded","true");
+  renderCalendar();
+  const target=draftPreset==="custom"?F.start.date:$("preset-"+draftPreset);
+  target.focus();
+}
+function closePanel(returnFocus){
+  if(!isOpen) return;
+  isOpen=false;panel.hidden=true;hoverDay=null;
+  F.start.list.hidden=true;F.end.list.hidden=true;F.start.date.hideMon();F.end.date.hideMon();
+  trigger.setAttribute("aria-expanded","false");
+  if(returnFocus) trigger.focus();
+}
+function apply(){
+  const v=validate();
+  if(!v.valid){update();return;}
+  if(draftPreset!=="custom") applied={kind:"preset",id:draftPreset};
+  else applied={kind:"custom",start:v.s.ms,end:v.e.ms};
+  closePanel(true);renderApplied();
+  announce("Time range set to "+displayText(applied)+".");
+}
+trigger.addEventListener("click",()=>{isOpen?closePanel(true):openPanel();});
+trigger.addEventListener("keydown",ev=>{if(ev.key==="ArrowDown"&&!isOpen){ev.preventDefault();openPanel();}});
+applyBtn.addEventListener("click",apply);
+cancelBtn.addEventListener("click",()=>{closePanel(true);announce("Changes discarded.");});
+panel.addEventListener("keydown",ev=>{
+  if(ev.key==="Escape"){ev.preventDefault();closePanel(true);announce("Changes discarded.");return;}
+  if(ev.key==="Enter"&&ev.target.matches("input")){ev.preventDefault();if(!applyBtn.disabled)apply();else announce("Fix the highlighted fields to apply.");}
+});
+document.addEventListener("keydown",ev=>{if(ev.key==="Escape"&&!tooltip.hidden)hideTip();});
+document.addEventListener("pointerdown",ev=>{
+  if(!isOpen) return;
+  const t=ev.target;
+  if(panel.contains(t)||trigger.contains(t)||t.closest("[data-keep-open]")||t.closest("#chip-time")) return;
+  closePanel(false);
+});
+panel.addEventListener("focusout",ev=>{
+  const to=ev.relatedTarget;
+  if(isOpen&&to&&!panel.contains(to)&&!trigger.contains(to)&&!to.closest("[data-keep-open]")) closePanel(false);
+});
+
+/* ---- layout control ---- */
+function setLayout(n){
+  layoutMonths=n;
+  $("layout-1").setAttribute("aria-pressed",String(n===1));
+  $("layout-2").setAttribute("aria-pressed",String(n===2));
+  if(isOpen){ if(n===2&&!narrowMQ.matches&&viewIdx+1>curIdx()) viewIdx--; renderCalendar(); }
+}
+$("layout-1").addEventListener("click",()=>setLayout(1));
+$("layout-2").addEventListener("click",()=>setLayout(2));
+narrowMQ.addEventListener("change",()=>{if(isOpen)renderCalendar();});
+
+/* ---- live "now" line ---- */
+const guideBtn=$("guide-btn"), guide=$("guide");
+guideBtn.addEventListener("click",()=>{guide.hidden=!guide.hidden;guideBtn.setAttribute("aria-expanded",String(!guide.hidden));});
+function tick(){const n=now();$("now-line").textContent="Now (UTC): "+fmtDate(n)+" "+hm(n)+". Presets compute from the real current time.";}
+tick();setInterval(tick,15000);
+
+renderApplied();
+})();
+</script>
+</body>
+</html>

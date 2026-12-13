@@ -1,0 +1,119 @@
+/* DS3 form components — checkbox, field label, text input, text area, single select.
+   Source: DS3 Components (dkJNXcs1wfrZzZ3xi1bY1Z), read-only:
+     .Base Checkbox      27559:39002   Checkbox (with label) 26204:26915
+     Field Label         26204:26511
+     Text Input          26204:19292   (L-40 / M-32, label Top | Side)
+     Text Area           26204:19175   (Tags Filled = pink archive, not built)
+     Single Select       26204:24103   (page 26204:22969; open list = Tree List 28281:7855 + Tree Items 27774:172039)
+   Load after ../ds3.css. Does not redefine .field / .field-select / .field-text from ds3.css. */
+
+/* ---------- 16px mask icons (color = currentColor) ----------
+   Inlined as data URIs because Chrome blocks file:// SVGs as CSS masks (CORS). Source files are in ../icons/. */
+.ico { display: inline-block; width: 16px; height: 16px; flex-shrink: 0; background-color: currentColor;
+  -webkit-mask: center / 16px 16px no-repeat; mask: center / 16px 16px no-repeat; }
+.ico-search { -webkit-mask-image: url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M7.33138 2C10.2759 2 12.6633 4.38692 12.6634 7.33138C12.6649 8.51534 12.2681 9.66565 11.5371 10.597L13.8027 12.8568C13.9288 12.9818 13.9999 13.1519 14 13.3294C14 13.5071 13.9289 13.6776 13.8027 13.8027C13.6776 13.9289 13.5071 14 13.3294 14C13.1519 13.9999 12.9818 13.9288 12.8568 13.8027L10.597 11.5371C9.66565 12.2681 8.51534 12.6649 7.33138 12.6634C4.38692 12.6633 2 10.2759 2 7.33138C2.00013 4.387 4.387 2.00013 7.33138 2ZM7.33138 3.33268C5.12304 3.33269 3.33281 5.12307 3.33268 7.33138C3.33268 9.5398 5.12296 11.3301 7.33138 11.3301C9.53981 11.3301 11.3301 9.53981 11.3301 7.33138C11.33 5.12306 9.53973 3.33268 7.33138 3.33268Z' fill='%23C0C0C4'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M7.33138 2C10.2759 2 12.6633 4.38692 12.6634 7.33138C12.6649 8.51534 12.2681 9.66565 11.5371 10.597L13.8027 12.8568C13.9288 12.9818 13.9999 13.1519 14 13.3294C14 13.5071 13.9289 13.6776 13.8027 13.8027C13.6776 13.9289 13.5071 14 13.3294 14C13.1519 13.9999 12.9818 13.9288 12.8568 13.8027L10.597 11.5371C9.66565 12.2681 8.51534 12.6649 7.33138 12.6634C4.38692 12.6633 2 10.2759 2 7.33138C2.00013 4.387 4.387 2.00013 7.33138 2ZM7.33138 3.33268C5.12304 3.33269 3.33281 5.12307 3.33268 7.33138C3.33268 9.5398 5.12296 11.3301 7.33138 11.3301C9.53981 11.3301 11.3301 9.53981 11.3301 7.33138C11.33 5.12306 9.53973 3.33268 7.33138 3.33268Z' fill='%23C0C0C4'/%3E%3C/svg%3E"); }  /* icons/search-16.svg */
+.ico-error { -webkit-mask-image: url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M8 2C11.3137 2 14 4.68629 14 8C14 11.3137 11.3137 14 8 14C4.68629 14 2 11.3137 2 8C2 4.68629 4.68629 2 8 2ZM10.4798 5.52018C10.2308 5.27116 9.82715 5.27116 9.57812 5.52018L8 7.09831L6.42188 5.52018C6.17285 5.27116 5.7692 5.27116 5.52018 5.52018C5.27116 5.7692 5.27116 6.17285 5.52018 6.42188L7.09831 8L5.52018 9.57812C5.27116 9.82715 5.27116 10.2308 5.52018 10.4798C5.7692 10.7288 6.17285 10.7288 6.42188 10.4798L8 8.90169L9.57812 10.4798C9.82715 10.7288 10.2308 10.7288 10.4798 10.4798C10.7288 10.2308 10.7288 9.82715 10.4798 9.57812L8.90169 8L10.4798 6.42188C10.7288 6.17285 10.7288 5.7692 10.4798 5.52018Z' fill-rule='evenodd' clip-rule='evenodd' fill='%23FF4842'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M8 2C11.3137 2 14 4.68629 14 8C14 11.3137 11.3137 14 8 14C4.68629 14 2 11.3137 2 8C2 4.68629 4.68629 2 8 2ZM10.4798 5.52018C10.2308 5.27116 9.82715 5.27116 9.57812 5.52018L8 7.09831L6.42188 5.52018C6.17285 5.27116 5.7692 5.27116 5.52018 5.52018C5.27116 5.7692 5.27116 6.17285 5.52018 6.42188L7.09831 8L5.52018 9.57812C5.27116 9.82715 5.27116 10.2308 5.52018 10.4798C5.7692 10.7288 6.17285 10.7288 6.42188 10.4798L8 8.90169L9.57812 10.4798C9.82715 10.7288 10.2308 10.7288 10.4798 10.4798C10.7288 10.2308 10.7288 9.82715 10.4798 9.57812L8.90169 8L10.4798 6.42188C10.7288 6.17285 10.7288 5.7692 10.4798 5.52018Z' fill-rule='evenodd' clip-rule='evenodd' fill='%23FF4842'/%3E%3C/svg%3E"); }  /* icons/status-error-16.svg */
+.ico-chevron-down { -webkit-mask-image: url("data:image/svg+xml,%3Csvg preserveAspectRatio='none' overflow='visible' style='display: block;' width='16' height='16' viewBox='0 0 16 16' fill='none' xmlns='http://www.w3.org/2000/svg'%3E %3Cg id='Chevron down - 16px'%3E %3Cpath id='Vector' d='M7.9906 10.998C7.79067 10.9984 7.59693 10.9287 7.44298 10.8009L2.30912 6.51745C1.94525 6.21464 1.89545 5.67382 2.19789 5.3095C2.50033 4.94518 3.04048 4.89532 3.40435 5.19813L7.9906 9.03614L12.5768 5.3352C12.7536 5.19148 12.9803 5.12423 13.2068 5.14835C13.4332 5.17246 13.6407 5.28596 13.7833 5.46371C13.9417 5.64178 14.0188 5.8779 13.9961 6.11528C13.9734 6.35265 13.8528 6.5698 13.6635 6.71449L8.52965 10.8523C8.37129 10.9599 8.18149 11.0111 7.9906 10.998Z' fill='%23EDEDEE'/%3E %3C/g%3E %3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg preserveAspectRatio='none' overflow='visible' style='display: block;' width='16' height='16' viewBox='0 0 16 16' fill='none' xmlns='http://www.w3.org/2000/svg'%3E %3Cg id='Chevron down - 16px'%3E %3Cpath id='Vector' d='M7.9906 10.998C7.79067 10.9984 7.59693 10.9287 7.44298 10.8009L2.30912 6.51745C1.94525 6.21464 1.89545 5.67382 2.19789 5.3095C2.50033 4.94518 3.04048 4.89532 3.40435 5.19813L7.9906 9.03614L12.5768 5.3352C12.7536 5.19148 12.9803 5.12423 13.2068 5.14835C13.4332 5.17246 13.6407 5.28596 13.7833 5.46371C13.9417 5.64178 14.0188 5.8779 13.9961 6.11528C13.9734 6.35265 13.8528 6.5698 13.6635 6.71449L8.52965 10.8523C8.37129 10.9599 8.18149 11.0111 7.9906 10.998Z' fill='%23EDEDEE'/%3E %3C/g%3E %3C/svg%3E"); }  /* icons/chevron-down-16.svg */
+.ico-export { -webkit-mask-image: url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M12.6666 11.3334C13.0348 11.3334 13.3333 11.6318 13.3333 12V13.3334C13.3333 13.7015 13.0348 14 12.6666 14H3.33329C2.9651 14 2.66663 13.7015 2.66663 13.3334V12C2.66663 11.6318 2.9651 11.3334 3.33329 11.3334C3.70148 11.3334 3.99996 11.6318 3.99996 12V12.6667H12V12C12 11.6318 12.2984 11.3334 12.6666 11.3334Z' fill='%23C0C0C4'/%3E%3Cpath d='M7.99866 2.00002C8.13676 1.99897 8.2721 2.04082 8.38538 2.11981L11.052 4.00002C11.3512 4.21225 11.4228 4.62616 11.2122 4.92645C11.1102 5.07201 10.9544 5.17109 10.7793 5.20119C10.604 5.23123 10.424 5.18985 10.2793 5.08661L8.65751 3.9538C8.66267 3.99051 8.66531 4.02813 8.66532 4.06643V9.93361C8.6652 10.3385 8.36677 10.6667 7.99866 10.6667C7.63055 10.6667 7.33212 10.3385 7.33199 9.93361V4.06643C7.332 4.04166 7.33306 4.01699 7.33525 3.99286L5.73238 5.19989C5.43783 5.4208 5.0197 5.36098 4.79879 5.06643C4.57812 4.77192 4.63786 4.35435 4.93225 4.13348L7.59892 2.13348C7.71423 2.047 7.85452 2.00009 7.99866 2.00002Z' fill='%23C0C0C4'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M12.6666 11.3334C13.0348 11.3334 13.3333 11.6318 13.3333 12V13.3334C13.3333 13.7015 13.0348 14 12.6666 14H3.33329C2.9651 14 2.66663 13.7015 2.66663 13.3334V12C2.66663 11.6318 2.9651 11.3334 3.33329 11.3334C3.70148 11.3334 3.99996 11.6318 3.99996 12V12.6667H12V12C12 11.6318 12.2984 11.3334 12.6666 11.3334Z' fill='%23C0C0C4'/%3E%3Cpath d='M7.99866 2.00002C8.13676 1.99897 8.2721 2.04082 8.38538 2.11981L11.052 4.00002C11.3512 4.21225 11.4228 4.62616 11.2122 4.92645C11.1102 5.07201 10.9544 5.17109 10.7793 5.20119C10.604 5.23123 10.424 5.18985 10.2793 5.08661L8.65751 3.9538C8.66267 3.99051 8.66531 4.02813 8.66532 4.06643V9.93361C8.6652 10.3385 8.36677 10.6667 7.99866 10.6667C7.63055 10.6667 7.33212 10.3385 7.33199 9.93361V4.06643C7.332 4.04166 7.33306 4.01699 7.33525 3.99286L5.73238 5.19989C5.43783 5.4208 5.0197 5.36098 4.79879 5.06643C4.57812 4.77192 4.63786 4.35435 4.93225 4.13348L7.59892 2.13348C7.71423 2.047 7.85452 2.00009 7.99866 2.00002Z' fill='%23C0C0C4'/%3E%3C/svg%3E"); }  /* icons/export-16.svg */
+
+/* ---------- Checkbox (.Base Checkbox 16x16) ----------
+   Box is a vector in Figma: radius 2.67, unchecked outline 1.78px, read-only outline 1px radius 2.
+   Works on <span class="cb"> or <input type="checkbox" class="cb"> (uses :checked / :indeterminate too). */
+.cb { appearance: none; -webkit-appearance: none; margin: 0; position: relative; display: inline-block; flex-shrink: 0;
+  width: 16px; height: 16px; border-radius: 2.67px; background: transparent no-repeat center / 16px 16px;
+  box-shadow: inset 0 0 0 1.78px var(--icon-default); cursor: pointer; }
+.cb::before { content: ''; position: absolute; left: -10px; top: -10px; width: 36px; height: 36px; border-radius: 50%; background: transparent; pointer-events: none; }
+.cb:hover::before, .cb.is-hover::before { background: var(--com-hover); }            /* halo white 4% */
+.cb.is-checked, .cb:checked, .cb.is-indeterminate, .cb:indeterminate { background-color: var(--com-active); box-shadow: none; }
+.cb.is-checked, .cb:checked { background-image: url(../icons/checkbox-check-16.svg); }
+.cb.is-indeterminate, .cb:indeterminate { background-image: url(../icons/checkbox-indeterminate-16.svg); }
+/* Disabled: box and glyph both white 24% (glyph is stacked on the filled box) */
+.cb.is-disabled, .cb:disabled { box-shadow: inset 0 0 0 1.78px var(--icon-disabled); cursor: default; }
+.cb.is-disabled::before, .cb:disabled::before { background: transparent; }
+.cb.is-disabled.is-checked, .cb:disabled:checked { background-color: var(--icon-disabled); box-shadow: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M11.82 5.88 7.76 11.21a.89.89 0 0 1-1.4.01L4.19 8.45a.89.89 0 0 1 1.4-1.09l1.45 1.85 3.36-4.45a.89.89 0 0 1 1.42 1.08z' fill='%23fff' fill-opacity='.24'/%3E%3C/svg%3E"); }
+.cb.is-disabled.is-indeterminate, .cb:disabled:indeterminate { background-color: var(--icon-disabled); box-shadow: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='4.44' y='7.11' width='7.11' height='1.78' rx='.89' fill='%23fff' fill-opacity='.24'/%3E%3C/svg%3E"); }
+/* Read only: "No Background" — 1px outline com_outline, glyph text_primary */
+.cb.is-readonly { box-shadow: inset 0 0 0 1px var(--com-outline); border-radius: 2px; background-color: transparent; cursor: default; }
+.cb.is-readonly::before { background: transparent; }
+
+/* Checkbox with label: box + 8 gap + Field Label */
+.cb-row { display: inline-flex; align-items: center; gap: 8px; height: 16px; white-space: nowrap; }
+.cb-row .flabel .txt span { color: var(--text-primary); }   /* measured #ededee in 26204:26915, not text_label */
+.cb-row .flabel.is-disabled .txt span { color: var(--text-disabled); }
+
+/* ---------- Field Label (h16) ---------- */
+.flabel { display: inline-flex; align-items: flex-start; gap: 1px; height: 16px; white-space: nowrap; }
+.flabel .req { font: 400 12px/14px var(--font-family); color: var(--status-error-main); width: 6px; height: 18px; margin-top: -1px; padding-top: 2px; }
+.flabel .txt { display: inline-flex; align-items: center; gap: 2px; height: 16px; }
+.flabel .txt span { font: 400 12px/14px var(--font-family); color: var(--text-label); }   /* Caption02 */
+.flabel .ico-info { color: var(--com-outline); }
+.flabel.is-readonly .txt span { color: var(--text-readonly); }
+.flabel.is-disabled .txt span, .flabel.is-disabled .req, .flabel.is-disabled .ico-info { color: var(--text-disabled); }
+.flabel.is-error .txt span { color: var(--text-error); }
+
+/* ---------- Form item: label + control + helper ---------- */
+.form-item { display: flex; flex-direction: column; gap: 4px; width: 280px; }
+.form-item .stack { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.form-item.side { flex-direction: row; gap: 16px; align-items: flex-start; }
+.form-item.side .flabel { height: 18px; align-items: center; }
+.form-item.side .stack { flex: 1; }
+.helper { height: 10px; font: 400 10px/10px var(--font-family); color: var(--text-label); white-space: nowrap; }
+.helper:empty { height: 10px; }
+.is-error .helper { color: var(--text-error); }
+
+/* ---------- Control box (Text Input / Single Select field) ---------- */
+.control { display: flex; align-items: center; gap: 8px; height: 40px; padding: 5px 7px; border: 1px solid var(--com-outline);   /* Figma 6/8 with an inside stroke = 5/7 + 1px CSS border */
+  border-radius: 4px;
+  font: 400 14px/20px var(--font-family); color: var(--text-secondary); white-space: nowrap; overflow: hidden; background: transparent; }
+.control.m { height: 32px; }
+.control .val { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.control .ico { color: var(--icon-default); }
+.control input { all: unset; flex: 1; min-width: 0; font: inherit; color: inherit; }
+.control input::placeholder { color: var(--text-secondary); opacity: 1; }
+.is-active .control, .control.is-active { border-color: var(--com-active); color: var(--text-primary); }
+.is-active .control .ico-search { color: var(--icon-active); }
+.is-filled .control, .control.is-filled { color: var(--text-white); }
+.is-error .control, .control.is-error { border-color: var(--status-error-main); }
+.control .ico-error { color: var(--status-error-main); }
+.is-disabled .control, .control.is-disabled { border-color: var(--com-disabled); color: var(--text-disabled); }
+.is-disabled .control .ico { color: var(--icon-disabled); }
+.is-readonly .control, .control.is-readonly { background: var(--bg-stage); border: 0; border-bottom: 1px solid var(--com-dividers); border-radius: 8px 8px 0 0; color: var(--text-readonly); padding: 6px 8px 5px; }
+
+/* ---------- Text Area ---------- */
+.form-item.area { width: 276px; }
+.form-item.area > .flabel { height: 18px; align-items: center; }
+.textarea { display: block; width: 100%; height: 149px; padding: 15px 0 15px 7px; border: 1px solid var(--com-outline); border-radius: 4px; resize: none;
+  background: transparent; font: 400 16px/24px var(--font-family); color: var(--text-secondary); outline: none; }   /* Body1 */
+.textarea::placeholder { color: var(--text-secondary); }
+.is-active .textarea { border-color: var(--com-active); color: var(--text-white); }
+.is-filled .textarea { color: var(--text-white); }
+.is-error .textarea { border-color: var(--status-error-main); color: var(--text-white); }
+.is-disabled .textarea { border-color: var(--com-disabled); color: var(--text-disabled); }
+.form-item.area .helper { height: 14px; padding-top: 2px; }
+.form-item.area.side .textarea { height: 171px; }   /* Side variants fill the 187px frame (Idle/Side in Figma is 143, an outlier) */
+.is-disabled .helper { color: var(--text-disabled); }
+
+/* ---------- Single Select ---------- */
+.form-item.select { width: 225px; }
+.control.select { padding-right: 15px; cursor: pointer; }
+.is-filled .control.select { color: var(--text-primary); }
+.is-filled .control.select .ico-chevron-down { color: var(--icon-active); }
+.form-item .stack { position: relative; }
+.stack > .select-list { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 10; }
+.side .stack > .select-list { top: calc(100% + 2px); }   /* Side variants: list sits 2px under the field */
+.is-readonly .control.select { padding-right: 8px; cursor: default; }
+/* Open list (Tree List, single): same width as the field, 4px under it */
+.select-list { display: flex; flex-direction: column; padding: 7px;   /* Figma 8 with inside stroke */
+  background: var(--bg-dropdown); border: 1px solid var(--com-outline); border-radius: 4px;
+  box-shadow: 0 8px 16px 0 #0000003d; }
+.select-list .form-item { width: auto; }
+.select-list .control { border-color: var(--com-outline); color: var(--text-secondary); }   /* search field stays Idle inside an open (active) select */
+.select-list .control .ico { color: var(--icon-default); }
+.select-items { display: flex; flex-direction: column; gap: 4px; }
+.select-item { display: flex; align-items: center; gap: 8px; height: 28px; padding: 4px; border-radius: 4px; font: 400 14px/20px var(--font-family); color: var(--text-secondary); white-space: nowrap; cursor: pointer; }
+.select-item .ico { color: var(--icon-default); }
+.select-item:hover, .select-item.is-hover { background: #54555f; }   /* NEEDS TOKEN: tree-item hover #54555f */
+.select-item.is-selected { color: var(--text-white); }
+.select-item.danger, .select-item.danger .ico { color: var(--text-error); }
