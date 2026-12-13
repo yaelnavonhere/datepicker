@@ -51,13 +51,45 @@ svg{flex:none}
 .cards .card{flex:1;min-width:0}
 .kpi-row{display:flex;gap:8px;flex-wrap:wrap}
 .filter-inputs{gap:8px;flex-wrap:wrap;height:auto}
-.search{width:567px;max-width:100%;flex:0 1 567px}
+/* search: icon button that expands into the field (takes room from the filter bar) */
+.search{width:40px;flex:0 0 40px;padding:0;justify-content:center;cursor:pointer;overflow:hidden;transition:flex-basis .18s ease,width .18s ease}
+.search:hover{border-color:var(--text-secondary)}
+.search input{width:0;flex:0 0 0;opacity:0;pointer-events:none}
+.search .s-clear{display:none;border:0;background:none;padding:0;cursor:pointer;width:16px;height:16px;flex:none}
+.search.open{width:auto;flex:1 1 567px;max-width:567px;min-width:220px;padding:5px 7px;justify-content:flex-start;cursor:text}
+.search.open input{flex:1;opacity:1;pointer-events:auto}
+.search.open:focus-within{border-color:var(--com-active)}
+.search.open:focus-within .ico-search{color:var(--icon-active)}
+.search.open.has-value .s-clear{display:inline-flex}
 .trig-wrap{position:relative;display:flex;min-width:0;max-width:100%}
-.dp-trigger{color:var(--text-primary);min-width:168px;max-width:100%;cursor:pointer;text-align:left}
+/* time trigger: one select split into From | To */
+.dp-trigger{color:var(--text-primary);min-width:168px;max-width:100%;cursor:pointer;text-align:left;gap:8px;overflow:visible}
 .dp-trigger:hover{border-color:var(--text-secondary)}
-.dp-trigger[aria-expanded="true"]{border-color:var(--com-active)}
+.dp-trigger.is-open{border-color:var(--com-active)}
+.dp-trigger.has-error{border-color:var(--error-main)}
 .dp-trigger .chev{transition:transform .15s ease}
-.dp-trigger[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.dp-trigger.is-open .chev{transform:rotate(180deg)}
+.dp-label{all:unset;flex:1;min-width:0;display:flex;align-items:center;gap:4px;white-space:nowrap;overflow:hidden;cursor:pointer;height:100%}
+.dp-label:focus-visible{outline:2px solid var(--com-active);outline-offset:2px;border-radius:2px}
+.dp-label .half{padding:2px 4px;margin:0 -4px;border-radius:4px}
+.dp-label .half:hover{background:var(--com-hover)}
+.dp-label .sep,.dp-edit .sep{color:var(--text-tertiary);padding:0 4px}
+.tm{color:var(--text-secondary);margin-left:6px;font-variant-numeric:tabular-nums}
+.dp-edit{flex:1;display:flex;align-items:center;min-width:0;white-space:nowrap}
+.dp-edit[hidden],.dp-label[hidden]{display:none}
+.dp-half{position:relative;display:flex;align-items:center;height:30px;padding:0 4px;margin:0 -4px;border-radius:4px;cursor:text}
+.dp-half:hover{background:var(--com-hover)}
+.dp-half.is-error .dgrp input{color:var(--text-error)}
+.dp-half.is-error{background:var(--error-highlight)}
+.dgrp{display:flex;align-items:center}
+.dgrp .dseg{all:unset;height:22px;text-align:center;border-radius:2px;font-variant-numeric:tabular-nums;color:var(--text-primary);cursor:text}
+.dgrp .dseg::placeholder{color:var(--text-disabled)}
+.dgrp .dseg:focus{background:var(--menu-highlight)}
+.dgrp .dseg{field-sizing:content;min-width:1ch;padding:0 1px}
+.dgrp .dseg.mon{margin-right:3px}
+.dgrp .comma{color:var(--text-primary);margin-right:4px}
+.dp-half .tm{cursor:pointer}
+.dp-half .mlist{top:calc(100% + 6px);left:0}
 .tooltip{position:absolute;top:calc(100% + 6px);left:0;z-index:30;background:var(--bg-dropdown);color:var(--text-primary);border-radius:4px;padding:6px 8px;box-shadow:var(--shadow-dropdown);white-space:nowrap;pointer-events:none}
 .tooltip[hidden]{display:none}
 .selections{flex-wrap:wrap;height:auto;min-height:40px;gap:8px 16px}
@@ -88,11 +120,16 @@ svg{flex:none}
 .preset[aria-pressed="true"]{background:var(--menu-selected);color:var(--text-white)}
 .preset:focus-visible{outline-offset:-2px}
 .dp-main{min-width:0;display:flex;flex-direction:column}
-/* From / To row (Text Input: label 12/14, 4px gap, 32px field, 10px helper placeholder) */
-.sel-row{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--com-dividers)}
-.sel-row .dpf{padding:8px 4px 14px 8px}
-.sel-row .dpf+.dpf{padding:8px 8px 14px 4px}
 .time-row{display:grid;grid-template-columns:1fr 1fr;column-gap:8px;padding:0 8px}
+/* Start / End time: read as text, the select frame shows on hover / focus */
+.time-row .flabel{padding-left:9px}
+.time-row .input{border-color:transparent;font:400 14px/20px var(--font-family)}
+.time-row .input:hover{border-color:var(--text-secondary)}
+.time-row .input:focus-within{border-color:var(--com-active)}
+.time-row .input input{color:var(--text-primary)}
+.time-row .input .tchev{margin-left:auto;color:var(--icon-default);opacity:.45;transition:opacity .12s}
+.time-row .input:hover .tchev,.time-row .input:focus-within .tchev{opacity:1}
+.time-row .dpf.is-error .input .tchev{display:none}
 .time-row .dpf{padding-bottom:10px}
 .dpf{position:relative;display:flex;flex-direction:column;gap:4px;min-width:0}
 .tlist{position:absolute;top:calc(100% - 6px);left:0;z-index:40;width:120px;max-height:232px;overflow-y:auto;background:var(--bg-dropdown);border:1px solid var(--com-outline);border-radius:4px;box-shadow:var(--shadow-dropdown);padding:7px;margin:0;list-style:none;display:flex;flex-direction:column;gap:4px}
@@ -134,10 +171,20 @@ svg{flex:none}
 .cal-nav:hover:not(:disabled){background:var(--com-hover)}
 .cal-nav:disabled{color:var(--text-disabled);cursor:not-allowed}
 .cal-nav-spacer{width:24px;height:24px}
-/* Month / Year: Secondary buttons that open a native list */
-.cal-select{appearance:none;-webkit-appearance:none;height:32px;border:0;border-radius:4px;background:var(--btn-secondary);color:var(--text-button-light,#fff);padding:0 16px;cursor:pointer;text-align:center;text-align-last:center}
-.cal-select:hover{background:var(--bg-dropdown)}
-.cal-select option{background:var(--bg-dropdown);color:var(--text-primary)}
+/* Month / Year: text buttons that swap the day grid for a month or year grid */
+/* Secondary buttons, no chevron (as in the earlier version) */
+.cal-title{display:inline-flex;align-items:center;height:32px;padding:0 16px;border:0;border-radius:4px;background:var(--btn-secondary);color:var(--text-button-light,#fff);cursor:pointer}
+.cal-title:hover{background:var(--btn-secondary-hover)}
+.cal-title.static{cursor:default;background:none;padding:0 6px}.cal-title.static:hover{background:none}
+.month{position:relative}
+/* month / year list: a compact dropdown under its button, laid out 3 across, over the days */
+.pick-pop{position:absolute;top:36px;z-index:30;width:204px;background:var(--bg-dropdown);border:1px solid var(--com-outline);border-radius:4px;box-shadow:var(--shadow-dropdown);padding:7px;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:28px;gap:4px}
+.pitem{border:0;border-radius:4px;background:none;color:var(--text-secondary);cursor:pointer;font-variant-numeric:tabular-nums}
+.pitem:hover:not(:disabled){background:var(--tree-hover);color:var(--text-primary)}
+.pitem.is-current{color:var(--text-brand)}
+.pitem[aria-selected="true"]{background:var(--menu-selected);color:var(--text-white)}
+.pitem:disabled{color:var(--text-disabled);cursor:not-allowed}
+.pitem:focus-visible{outline-offset:-2px}
 .grid{display:flex;flex-direction:column;gap:2px}
 .grid [role="row"]{display:grid;grid-template-columns:repeat(7,38px)}
 .wd{height:38px;display:flex;align-items:center;justify-content:center;color:var(--text-disabled);font-weight:500;line-height:18px}
@@ -270,41 +317,44 @@ details.scen li{margin:2px 0}
       <!-- Filter toolbar (golden Alerts: search L-40, filter button, time select L-40 with calendar icon) -->
       <div class="filter-bar">
         <div class="filter-inputs" role="toolbar" aria-label="Filters">
-          <label class="control search"><i class="ico ico-search"></i><input type="text" placeholder="Search for Alert Name, Alert ID, Hostname, Username, Network, Process, Group" aria-label="Search alerts"></label>
+          <div class="control search" id="search" role="search">
+            <i class="ico ico-search" aria-hidden="true"></i>
+            <button type="button" class="sr-only" id="search-open">Search alerts</button>
+            <input type="text" id="search-input" placeholder="Search for Alert Name, Alert ID, Hostname, Username, Network, Process, Group" aria-label="Search alerts" tabindex="-1">
+            <button type="button" class="s-clear" id="search-clear" aria-label="Clear search"><img class="i16" src="kit/icons/page/imgClose16Px.svg" alt=""></button>
+          </div>
           <button class="btn filter-btn" type="button" aria-label="Filters, 2 applied"><img class="i16" src="kit/icons/page/imgFilterNew16Px.svg" alt=""><span class="counter">2</span></button>
           <div class="fb-wrap trig-wrap">
-            <button type="button" class="control select dp-trigger" id="time-trigger" aria-haspopup="dialog" aria-expanded="false" aria-controls="dp-panel" aria-describedby="time-tooltip">
+            <div class="control select dp-trigger" id="time-control">
               <img class="i16" src="kit/icons/page/imgCalendarToday16Px.svg" alt="">
-              <span class="sr-only">Time range: </span><span class="val" id="time-trigger-text">Last 24 hours</span>
+              <button type="button" class="dp-label" id="time-trigger" aria-haspopup="dialog" aria-expanded="false" aria-controls="dp-panel" aria-describedby="time-tooltip"><span class="sr-only">Time range: </span><span id="time-trigger-text">Last 24 hours</span></button>
+              <div class="dp-edit" id="dp-edit" hidden>
+                <div class="dp-half" id="start-date-field" data-side="start">
+                  <div class="dgrp" role="group" aria-label="From date" id="start-date-group">
+                    <input id="start-date-mon" class="dseg mon" data-side="start" data-seg="mon" autocomplete="off" spellcheck="false" placeholder="Mon" aria-label="From date, month">
+                    <input id="start-date-dd" class="dseg dd" data-side="start" data-seg="d" inputmode="numeric" autocomplete="off" placeholder="DD" aria-label="From date, day"><span class="comma" aria-hidden="true">,</span>
+                    <input id="start-date-yy" class="dseg yy" data-side="start" data-seg="y" inputmode="numeric" autocomplete="off" placeholder="YYYY" aria-label="From date, year">
+                  </div>
+                  <span class="tm" id="start-time-disp" title="Start time"></span>
+                </div>
+                <span class="sep" aria-hidden="true">–</span>
+                <div class="dp-half" id="end-date-field" data-side="end">
+                  <div class="dgrp" role="group" aria-label="To date" id="end-date-group">
+                    <input id="end-date-mon" class="dseg mon" data-side="end" data-seg="mon" autocomplete="off" spellcheck="false" placeholder="Mon" aria-label="To date, month">
+                    <input id="end-date-dd" class="dseg dd" data-side="end" data-seg="d" inputmode="numeric" autocomplete="off" placeholder="DD" aria-label="To date, day"><span class="comma" aria-hidden="true">,</span>
+                    <input id="end-date-yy" class="dseg yy" data-side="end" data-seg="y" inputmode="numeric" autocomplete="off" placeholder="YYYY" aria-label="To date, year">
+                  </div>
+                  <span class="tm" id="end-time-disp" title="End time"></span>
+                </div>
+              </div>
               <i class="ico ico-chevron-down chev"></i>
-            </button>
+            </div>
             <div class="tooltip caption" role="tooltip" id="time-tooltip" hidden></div>
         <!-- Date Picker panel -->
         <div class="dp-panel" id="dp-panel" role="dialog" aria-modal="false" aria-label="Select time range" hidden>
           <div class="dp-body">
             <ul class="presets" id="dp-presets" aria-label="Presets"></ul>
             <div class="dp-main">
-              <!-- From / To dates (Text Input x2), divider below -->
-              <div class="sel-row">
-                <div class="dpf" id="start-date-field">
-                  <span class="flabel caption" id="start-date-label">From</span>
-                  <div class="input date" role="group" aria-labelledby="start-date-label" id="start-date-group">
-                    <input id="start-date-dd" class="dseg dd" data-side="start" data-seg="d" inputmode="numeric" autocomplete="off" placeholder="DD" aria-label="From date, day">
-                    <input id="start-date-mon" class="dseg mon" data-side="start" data-seg="mon" autocomplete="off" spellcheck="false" placeholder="MON" aria-label="From date, month">
-                    <input id="start-date-yy" class="dseg yy" data-side="start" data-seg="y" inputmode="numeric" autocomplete="off" placeholder="YYYY" aria-label="From date, year">
-                    <i class="ico ico-error err-ico" aria-hidden="true"></i>
-                  </div>
-                </div>
-                <div class="dpf" id="end-date-field">
-                  <span class="flabel caption" id="end-date-label">To</span>
-                  <div class="input date" role="group" aria-labelledby="end-date-label" id="end-date-group">
-                    <input id="end-date-dd" class="dseg dd" data-side="end" data-seg="d" inputmode="numeric" autocomplete="off" placeholder="DD" aria-label="To date, day">
-                    <input id="end-date-mon" class="dseg mon" data-side="end" data-seg="mon" autocomplete="off" spellcheck="false" placeholder="MON" aria-label="To date, month">
-                    <input id="end-date-yy" class="dseg yy" data-side="end" data-seg="y" inputmode="numeric" autocomplete="off" placeholder="YYYY" aria-label="To date, year">
-                    <i class="ico ico-error err-ico" aria-hidden="true"></i>
-                  </div>
-                </div>
-              </div>
               <div class="cal-area">
                 <div class="cal" id="dp-cal"></div>
               </div>
@@ -317,6 +367,7 @@ details.scen li{margin:2px 0}
                     <span class="colon" aria-hidden="true">:</span>
                     <input id="start-time-mm" class="seg" data-side="start" data-seg="m" inputmode="numeric" autocomplete="off" placeholder="MM" aria-label="Start time, minutes">
                     <i class="ico ico-error err-ico" aria-hidden="true"></i>
+                    <i class="ico ico-chevron-down tchev" aria-hidden="true"></i>
                   </div>
                   <ul class="tlist" id="start-time-list" role="listbox" aria-label="Start time options" hidden></ul>
                 </div>
@@ -327,6 +378,7 @@ details.scen li{margin:2px 0}
                     <span class="colon" aria-hidden="true">:</span>
                     <input id="end-time-mm" class="seg" data-side="end" data-seg="m" inputmode="numeric" autocomplete="off" placeholder="MM" aria-label="End time, minutes">
                     <i class="ico ico-error err-ico" aria-hidden="true"></i>
+                    <i class="ico ico-chevron-down tchev" aria-hidden="true"></i>
                   </div>
                   <ul class="tlist" id="end-time-list" role="listbox" aria-label="End time options" hidden></ul>
                 </div>
@@ -397,32 +449,36 @@ details.scen li{margin:2px 0}
         <li>Panel closes; trigger and chip read "Last 4 hours".</li>
         <li>The panel opens with the presets list only. Reopen: the preset is selected.</li></ol></details>
       <details class="scen"><summary>2. Date range across days</summary><ol class="caption">
-        <li>Click <b>Date range</b>: From/To, the calendar and the times open on the right. A date range you applied reopens expanded.</li>
-        <li>Click a day, then a later day (30 days or fewer).</li>
-        <li>Start gets 00:00, end gets 23:59 (or the current time if the end is today). Hover shows the preview band.</li>
-        <li>Type new times, then <b>Apply</b>. Trigger: "03 NOV 2026 09:00 – 05 NOV 2026 18:30". Hover it for the full value with seconds and time zone.</li></ol></details>
+        <li>Click <b>Date range</b>: the trigger turns into From – To you can type in, and the calendar and times open below. A date range you applied reopens that way.</li>
+        <li>Click a day, then a later day (30 days or fewer). Hover shows the preview band.</li>
+        <li>Start gets 00:00, end gets 23:59 (or the current time if the end is today); the times show in grey next to each date in the trigger.</li>
+        <li>Apply. The trigger shows a short, readable range: no year when it's this year, no times for whole days ("Dec 3 – Dec 5"), times in grey otherwise ("Dec 3 09:00 – Dec 5 18:30"). Hover it for the full value.</li>
+        <li>Click the From or To half of an applied range: the picker opens with that half ready to type.</li></ol></details>
       <details class="scen"><summary>3. Same-day range</summary><ol class="caption">
         <li>Click the same day twice (single-day state).</li>
-        <li>Set 09:00 and 18:30, Apply. Trigger: "03 NOV 2026 09:00 – 18:30".</li></ol></details>
+        <li>Set 09:00 and 18:30, Apply. Trigger: "Dec 3 09:00 – 18:30". With 00:00–23:59 it reads just "Dec 3".</li></ol></details>
       <details class="scen"><summary>4. End before start</summary><ol class="caption">
         <li>Make a same-day range, then type an End time earlier than the Start time.</li>
-        <li>The To date shows the error (End time instead, when both dates are the same day); no red day in the calendar. The message replaces the helper line at the bottom (the panel doesn't grow) and Apply is disabled.</li>
-        <li>Or type a To date before the From date.</li></ol></details>
-      <details class="scen"><summary>5. More than 30 days</summary><ol class="caption">
-        <li>Go back two months with ‹ (or use the month button), click a start day, then click a day in this month.</li>
-        <li>The "Up to 30 days" constraint line turns red and Apply is disabled.</li></ol></details>
-      <details class="scen"><summary>6. Typing a time</summary><ol class="caption">
-        <li>Click the End time hours and type <span class="kbd">1</span><span class="kbd">8</span>: focus jumps to minutes. Type <span class="kbd">3</span><span class="kbd">0</span>.</li>
-        <li><span class="kbd">↑</span>/<span class="kbd">↓</span> step the focused segment; <span class="kbd">Tab</span> moves between segments.</li>
-        <li>Or pick from the list that opens under the field (30-minute steps). <span class="kbd">Alt</span>+<span class="kbd">↓</span> opens it from the keyboard, <span class="kbd">Esc</span> closes it.</li>
-        <li>Type <span class="kbd">2</span><span class="kbd">5</span> in hours: invalid time format error.</li>
+        <li>The End time (or the To half of the trigger, when the dates differ) shows the error; no red day in the calendar. The message replaces the helper line at the bottom of the panel and Apply is disabled.</li></ol></details>
+      <details class="scen"><summary>4b. More than 30 days</summary><ol class="caption">
+        <li>Go back two months with ‹, click a start day, then click a day in this month.</li>
+        <li>The "Up to 30 days" line turns red and Apply is disabled.</li></ol></details>
+      <details class="scen"><summary>5. Month and year lists</summary><ol class="caption">
+        <li>In the calendar header click the month: a short list opens under it, 3 months across. Future months are disabled.</li>
+        <li>Click the year: the same kind of list with the years.</li>
+        <li>Pick one and the calendar jumps there. <span class="kbd">Esc</span> or a click elsewhere closes the list.</li></ol></details>
+      <details class="scen"><summary>6. Times</summary><ol class="caption">
+        <li>Start time and End time read as plain text; the field frame shows on hover and focus.</li>
+        <li>Click a time: the list opens (30-minute steps), or type: <span class="kbd">1</span><span class="kbd">8</span> jumps to minutes, <span class="kbd">↑</span>/<span class="kbd">↓</span> step.</li>
+        <li>Click the grey time next to a date in the trigger: it opens that time's list.</li>
         <li>Press <span class="kbd">Enter</span> in any field to apply when valid.</li></ol></details>
-      <details class="scen"><summary>7. Typing a date</summary><ol class="caption">
-        <li>Click From: the day part is selected. Type <span class="kbd">8</span>: it becomes 08 and moves to the month.</li>
-        <li>Type <span class="kbd">1</span><span class="kbd">2</span> or <span class="kbd">D</span>: DEC. Then type the year. <span class="kbd">.</span> or <span class="kbd">/</span> also moves to the next part.</li>
-        <li>Click the month part: the month list opens. Type <span class="kbd">J</span>: it shows JAN, JUN, JUL with JAN highlighted. <span class="kbd">U</span><span class="kbd">L</span> narrows to JUL and moves on; <span class="kbd">Enter</span> or <span class="kbd">Tab</span> takes the highlighted one.</li>
-        <li><span class="kbd">↑</span>/<span class="kbd">↓</span> step the focused part (or move in the open list). Pasting "8.12.2026" fills all three.</li>
-        <li>Type 31 FEB: "Enter a valid date (DD MON YYYY)."</li></ol></details>
+      <details class="scen"><summary>7. Typing a date in the trigger</summary><ol class="caption">
+        <li>Click From: the month part is selected. Type <span class="kbd">D</span> or <span class="kbd">1</span><span class="kbd">2</span>: Dec, then the day, then the year.</li>
+        <li>Type <span class="kbd">J</span>: the list shows Jan, Jun, Jul. <span class="kbd">U</span><span class="kbd">L</span> narrows to Jul and moves on.</li>
+        <li>Pasting "Dec 8, 2026" or "8.12.2026" fills all three. Feb 31: "Enter a valid date (Mon DD, YYYY)."</li></ol></details>
+      <details class="scen"><summary>Search</summary><ol class="caption">
+        <li>Search is an icon button. Click it: the field expands into the filter bar.</li>
+        <li>Leave it empty and click away (or <span class="kbd">Esc</span>): it collapses back. With text it stays open, with ✕ to clear.</li></ol></details>
       <details class="scen"><summary>8. Future is blocked</summary><ol class="caption">
         <li>Days after today are disabled; › stops at the current month.</li>
         <li>Pick today as the end and type a time later than now: "Can't be later than now."</li></ol></details>
@@ -471,6 +527,10 @@ const MON=MONTHS.map(x=>x.toUpperCase());
 const fmtDate=ms=>{const p=parts(ms);return pad(p.d)+" "+MON[p.m]+" "+p.y;};   // DS3 Date&Time: DD MON YYYY
 const hm=ms=>{const p=parts(ms);return pad(p.h)+":"+pad(p.mi);};
 const hms=ms=>{const p=parts(ms);return pad(p.h)+":"+pad(p.mi)+":"+pad(p.s);};
+const monIdx=v=>MON.indexOf(String(v||"").toUpperCase());
+const titleMon=v=>v?v.charAt(0).toUpperCase()+v.slice(1).toLowerCase():v;
+// readable format for the trigger, chip and tooltip: "Dec 17" / "Dec 17, 2026"
+const rDate=(ms,withYear)=>{const p=parts(ms);return MONTHS[p.m]+" "+p.d+(withYear?", "+p.y:"");};
 const longDay=ms=>{const p=parts(ms);return WEEKDAYS[p.dow]+", "+MONTHS_FULL[p.m]+" "+p.d+", "+p.y;};
 const monthIdx=ms=>{const p=parts(ms);return p.y*12+p.m;};
 const idxToYM=i=>({y:Math.floor(i/12),m:i%12});
@@ -501,24 +561,25 @@ const narrowMQ=window.matchMedia("(max-width: 839px)");
 const effMonths=()=>narrowMQ.matches?1:layoutMonths;
 const curIdx=()=>monthIdx(now());
 
-/* ---- segmented date field (DD MON YYYY): F[side].date reads/writes it like one input ---- */
+/* ---- segmented date field in the trigger (shown Mon DD, YYYY; read/written internally as DD MON YYYY) ---- */
 function dateFacade(side){
-  const dd=$(side+"-date-dd"), mon=$(side+"-date-mon"), yy=$(side+"-date-yy"), group=$(side+"-date-group"), segs=[dd,mon,yy];
+  const dd=$(side+"-date-dd"), mon=$(side+"-date-mon"), yy=$(side+"-date-yy"), group=$(side+"-date-group"), segs=[mon,dd,yy];
   return {
     dd,mon,yy,group,segs,
-    get value(){ const v=segs.map(x=>x.value.trim()); return v.every(x=>x==="")?"":v.join(" "); },
+    get value(){ const v=[dd,mon,yy].map(x=>x.value.trim()); return v.every(x=>x==="")?"":v.join(" "); },
     set value(v){
       const m=/^(\d{1,2}) ([A-Za-z]{3}) (\d{4})$/.exec(v||"");
-      if(m){dd.value=pad(+m[1]);mon.value=m[2].toUpperCase();yy.value=m[3];}else segs.forEach(x=>x.value="");
+      if(m){dd.value=String(+m[1]);mon.value=titleMon(m[2]);yy.value=m[3];}else segs.forEach(x=>x.value="");
     },
     get editing(){ return group.contains(document.activeElement); },
-    focus(){ dd.focus(); }, select(){},
+    focus(){ mon.focus(); }, select(){},
     setAttribute(k,v){ segs.forEach(x=>x.setAttribute(k,v)); }
   };
 }
 
 /* ---- elements ---- */
 const trigger=$("time-trigger"), trigText=$("time-trigger-text"), tooltip=$("time-tooltip");
+const ctl=$("time-control"), editRow=$("dp-edit");
 const panel=$("dp-panel"), presetList=$("dp-presets"), cal=$("dp-cal");
 const applyBtn=$("dp-apply"), cancelBtn=$("dp-cancel"), live=$("dp-live");
 const F={
@@ -532,20 +593,48 @@ function resolve(a){
   if(a.kind==="preset"){const p=PRESETS.find(x=>x.id===a.id);const e=now();return {start:e-p.ms,end:e};}
   return {start:a.start,end:a.end};
 }
+/* compact readable range: year only when it isn't this year (or the range crosses years),
+   no times when the range covers whole days, one date when it's a single day */
+function displayParts(a){
+  const s=a.start, e=a.end, cy=parts(now()).y, ps=parts(s), pe=parts(e);
+  const withYear=ps.y!==cy||pe.y!==cy;
+  const wholeDays=hm(s)==="00:00"&&hm(e)==="23:59";
+  const same=dayStart(s)===dayStart(e);
+  return {
+    start:{date:rDate(s,withYear),time:wholeDays?"":hm(s)},
+    end:same?(wholeDays?null:{date:"",time:hm(e)}):{date:rDate(e,withYear),time:wholeDays?"":hm(e)}
+  };
+}
 function displayText(a){
   if(a.kind==="preset") return PRESETS.find(x=>x.id===a.id).label;
-  const s=parts(a.start), e=parts(a.end);
-  const d=p=>pad(p.d)+" "+MON[p.m]+" "+p.y;
-  if(dayStart(a.start)===dayStart(a.end)) return d(s)+" "+hm(a.start)+" – "+hm(a.end);
-  return d(s)+" "+hm(a.start)+" – "+d(e)+" "+hm(a.end);
+  const d=displayParts(a), h=x=>[x.date,x.time].filter(Boolean).join(" ");
+  return h(d.start)+(d.end?" – "+h(d.end):"");
 }
 function fullText(a){
   const r=resolve(a);
-  return (a.kind==="preset"?displayText(a)+": ":"")+fmtDate(r.start)+" "+hms(r.start)+" UTC – "+fmtDate(r.end)+" "+hms(r.end)+" UTC";
+  return (a.kind==="preset"?displayText(a)+": ":"")+rDate(r.start,true)+" "+hms(r.start)+" – "+rDate(r.end,true)+" "+hms(r.end)+" UTC";
+}
+function renderTriggerLabel(){
+  trigText.innerHTML="";
+  if(applied.kind==="preset"){trigText.textContent=displayText(applied);return;}
+  const d=displayParts(applied);
+  const half=(side,x)=>{
+    const s=document.createElement("span");s.className="half";s.dataset.side=side;
+    if(x.date){s.appendChild(document.createTextNode(x.date));}
+    if(x.time){const t=document.createElement("span");t.className="tm";t.textContent=x.time;if(!x.date)t.style.marginLeft="0";s.appendChild(t);}
+    return s;
+  };
+  trigText.appendChild(half("start",d.start));
+  if(d.end){const sp=document.createElement("span");sp.className="sep";sp.textContent="–";trigText.appendChild(sp);trigText.appendChild(half("end",d.end));}
+}
+/* display mode (button with the applied value) vs edit mode (From | To typed in the trigger) */
+function setEditMode(on){
+  editRow.hidden=!on; trigger.hidden=on;
+  ctl.classList.toggle("is-editing",on);
 }
 function renderApplied(){
   const t=displayText(applied);
-  trigText.textContent=t;
+  renderTriggerLabel();
   // selections row
   const sel=$("selections"); sel.innerHTML="";
   const tc=document.createElement("button");
@@ -575,7 +664,7 @@ function renderApplied(){
 }
 function renderResults(){
   const r=resolve(applied), n=now();
-  $("results-line").textContent="Showing alerts last seen from "+fmtDate(r.start)+" "+hm(r.start)+" to "+fmtDate(r.end)+" "+hm(r.end)+" UTC. Mock data.";
+  $("results-line").textContent="Showing alerts last seen from "+rDate(r.start,true)+" "+hm(r.start)+" to "+rDate(r.end,true)+" "+hm(r.end)+" UTC. Mock data.";
   $("upd-d").textContent=fmtDate(n);$("upd-t").textContent=hms(n);
   const rows=$("results-rows");rows.innerHTML="";
   const names=["Suspicious PowerShell execution","New admin account created","Outbound connection to rare domain","Credential dumping attempt","Malicious file quarantined"];
@@ -623,6 +712,7 @@ function renderPresets(){
 }
 function setPreset(id){
   draftPreset=id;
+  setEditMode(isOpen&&id==="custom");
   presetList.querySelectorAll(".preset").forEach(b=>b.setAttribute("aria-pressed",String(b.id==="preset-"+id)));
 }
 function onPreset(id){
@@ -650,12 +740,12 @@ function readField(side){
   const txt=f.date.value.trim(), h=f.hh.value, m=f.mm.value;
   const r={empty:txt==="",day:null,t:null,ms:null,dateErr:null,timeErr:null};
   const partial=txt!==""&&f.date.segs.some(x=>x.value.trim()==="");
-  const typing=txt!==""&&(partial||!MON.includes(f.date.mon.value)||f.date.yy.value.length<4);
+  const typing=txt!==""&&(partial||monIdx(f.date.mon.value)<0||f.date.yy.value.length<4);
   if(typing&&f.date.editing){ r.empty=false; }
-  else if(partial){ r.dateErr="Enter a full date (DD MON YYYY)."; }
+  else if(partial){ r.dateErr="Enter a full date (Mon DD, YYYY)."; }
   else if(txt){
     const d=parseDate(txt);
-    if(d==null) r.dateErr="Enter a valid date (DD MON YYYY).";
+    if(d==null) r.dateErr="Enter a valid date (Mon DD, YYYY).";
     else if(d>dayStart(now())) r.dateErr="Can't be in the future.";
     else r.day=d;
   }
@@ -708,6 +798,8 @@ function update(){
   ["start","end"].forEach(sd=>{if(!F[sd].list.hidden)refreshList(sd,false);});
   $("dp-constraint").classList.toggle("is-error",v.spanErr);
   applyBtn.disabled=!v.valid;
+  ["start","end"].forEach(sd=>{const f=F[sd];$(sd+"-time-disp").textContent=(f.hh.value||"--")+":"+(f.mm.value||"--");});
+  ctl.classList.toggle("has-error",isOpen&&(F.start.dateField.classList.contains("is-error")||F.end.dateField.classList.contains("is-error")));
   paintDays(v);
   return v;
 }
@@ -790,18 +882,18 @@ function fieldEdited(side,fromDate){
 function wireDateSegments(side){
   // Outlook-style segments: entering a part selects it, the first keystroke replaces it,
   // a full part moves on; "." "/" "-" or space moves on too (ignored right after an auto-move)
-  const D=F[side].date, {dd,mon,yy,group}=D, order=[dd,mon,yy];
+  const D=F[side].date, {dd,mon,yy,group}=D, order=[mon,dd,yy];
   const st=new Map(order.map(x=>[x,{buf:"",auto:false}]));
   const go=(inp,auto)=>{inp.focus();inp.select();const k=st.get(inp);k.buf="";k.auto=!!auto;};
   const next=(inp,auto)=>{const i=order.indexOf(inp);if(i<2)go(order[i+1],auto);};
   const prev=inp=>{const i=order.indexOf(inp);if(i>0)go(order[i-1]);};
   const edited=()=>fieldEdited(side,true);
   const isSep=k=>k==="."||k==="/"||k==="-"||k===" "||k===",";
-  $(side+"-date-label").addEventListener("click",()=>go(dd));
+  $(side+"-time-disp").addEventListener("mousedown",ev=>{ev.preventDefault();F[side].hh.focus();openList(side);});
   // month list (Tree List): opens on click or Alt+↓, and filters as you type (autocomplete)
   const field=group.parentElement, ml=document.createElement("ul");
   ml.className="tlist mlist";ml.id=side+"-mon-list";ml.setAttribute("role","listbox");ml.setAttribute("aria-label",(side==="start"?"From":"To")+" month options");ml.hidden=true;
-  MON.forEach((m,i)=>{const li=document.createElement("li");li.setAttribute("role","presentation");
+  MONTHS.forEach((m,i)=>{const li=document.createElement("li");li.setAttribute("role","presentation");
     const b=document.createElement("button");b.type="button";b.tabIndex=-1;b.className="titem body2";b.id=side+"-mon-opt-"+i;b.setAttribute("role","option");b.dataset.i=i;b.textContent=m;
     li.appendChild(b);ml.appendChild(li);});
   field.appendChild(ml);
@@ -818,16 +910,16 @@ function wireDateSegments(side){
   function setAct(i){act=i;opts().forEach(b=>b.classList.toggle("is-active",+b.dataset.i===i));
     if(i>=0){const b=$(side+"-mon-opt-"+i);mon.setAttribute("aria-activedescendant",b.id);b.scrollIntoView({block:"nearest"});}else mon.removeAttribute("aria-activedescendant");}
   function showMon(){
-    const c=candidates(), t=parts(now()), y=parseInt(yy.value,10), cur=MON.indexOf(mon.value);
+    const c=candidates(), t=parts(now()), y=parseInt(yy.value,10), cur=monIdx(mon.value);
     opts().forEach(b=>{const i=+b.dataset.i;b.parentElement.hidden=!c.includes(i);b.disabled=y===t.y&&i>t.m;b.setAttribute("aria-selected",String(i===cur));});
-    ml.style.left=(mon.getBoundingClientRect().left-field.getBoundingClientRect().left-8)+"px";
+    ml.style.left=(mon.getBoundingClientRect().left-field.getBoundingClientRect().left-4)+"px";
     ["start","end"].forEach(sd=>{F[sd].list.hidden=true;});
     ml.hidden=false;mon.setAttribute("aria-expanded","true");
     const v=visible(), typed=st.get(mon).buf!=="";
     setAct(typed?(v[0]?+v[0].dataset.i:-1):(cur>=0&&v.some(b=>+b.dataset.i===cur)?cur:(v[0]?+v[0].dataset.i:-1)));
   }
   function hideMon(){if(ml.hidden)return;ml.hidden=true;mon.setAttribute("aria-expanded","false");setAct(-1);}
-  function pickMon(i,move){mon.value=MON[i];st.get(mon).buf="";hideMon();edited();if(move)next(mon,true);}
+  function pickMon(i,move){mon.value=MONTHS[i];st.get(mon).buf="";hideMon();edited();if(move)next(mon,true);}
   D.hideMon=hideMon;
   ml.addEventListener("pointerdown",ev=>ev.preventDefault());
   ml.addEventListener("click",ev=>{const b=ev.target.closest(".titem");if(!b||b.disabled)return;pickMon(+b.dataset.i,true);});
@@ -842,20 +934,20 @@ function wireDateSegments(side){
     else if(ev.key==="Tab"&&!ev.shiftKey){if(act>=0&&st.get(mon).buf!=="")pickMon(act,false);hideMon();}
     else if(ev.key==="Escape"){ev.preventDefault();ev.stopImmediatePropagation();ev.stopPropagation();hideMon();}
   });
-  group.addEventListener("mousedown",ev=>{if(!ev.target.matches("input")){ev.preventDefault();go(dd);}});
+  field.addEventListener("mousedown",ev=>{if(!ev.target.matches("input")&&!ev.target.closest(".tm,.mlist")){ev.preventDefault();go(mon);}});
   order.forEach(inp=>{
     inp.addEventListener("focus",()=>{inp.select();const k=st.get(inp);k.buf="";});
     inp.addEventListener("mouseup",ev=>{ev.preventDefault();inp.select();});
     inp.addEventListener("keydown",ev=>{
       const k=st.get(inp), key=ev.key;
       if(ev.metaKey||ev.ctrlKey||ev.altKey) return;
-      if(key==="Backspace"||key==="Delete"){ev.preventDefault();if(inp.value===""&&key==="Backspace"&&inp!==dd){prev(inp);return;}inp.value="";k.buf="";edited();if(inp===mon&&!ml.hidden)showMon();return;}
+      if(key==="Backspace"||key==="Delete"){ev.preventDefault();if(inp.value===""&&key==="Backspace"&&inp!==mon){prev(inp);return;}inp.value="";k.buf="";edited();if(inp===mon&&!ml.hidden)showMon();return;}
       if(key==="ArrowLeft"){ev.preventDefault();prev(inp);return;}
       if(key==="ArrowRight"){ev.preventDefault();next(inp);return;}
       if(key==="ArrowUp"||key==="ArrowDown"){
         ev.preventDefault();const up=key==="ArrowUp"?1:-1, t=parts(now());
-        if(inp===dd){let v=parseInt(dd.value,10);v=isNaN(v)?t.d:((v-1+up+31)%31)+1;dd.value=pad(v);}
-        else if(inp===mon){let i=MON.indexOf(mon.value);i=i<0?t.m:(i+up+12)%12;mon.value=MON[i];}
+        if(inp===dd){let v=parseInt(dd.value,10);v=isNaN(v)?t.d:((v-1+up+31)%31)+1;dd.value=String(v);}
+        else if(inp===mon){let i=monIdx(mon.value);i=i<0?t.m:(i+up+12)%12;mon.value=MONTHS[i];}
         else{let v=parseInt(yy.value,10);yy.value=String(isNaN(v)?t.y:Math.min(t.y,Math.max(MIN_YEAR,v+up)));}
         inp.select();k.buf="";edited();return;
       }
@@ -874,11 +966,14 @@ function wireDateSegments(side){
     });
     inp.addEventListener("paste",ev=>{
       const t=(ev.clipboardData||window.clipboardData).getData("text").trim();
-      const m=/^(\d{1,2})[.\/\- ]+(\d{1,2}|[A-Za-z]{3,9})[.\/\- ]+(\d{2}|\d{4})$/.exec(t);
+      // "Dec 8, 2026", "8 Dec 2026" or "8.12.2026"
+      let m=/^([A-Za-z]{3,9})\.? (\d{1,2}),? (\d{4})$/.exec(t), dv, mv, yv;
+      if(m){mv=m[1];dv=m[2];yv=m[3];}
+      else{m=/^(\d{1,2})[.\/\- ]+(\d{1,2}|[A-Za-z]{3,9})[.\/\- ]+(\d{2}|\d{4})$/.exec(t);if(m){dv=m[1];mv=m[2];yv=m[3];}}
       ev.preventDefault();
       if(!m) return;
-      const mi=/^\d/.test(m[2])?(+m[2])-1:MON.findIndex(x=>m[2].toUpperCase().startsWith(x));
-      dd.value=pad(+m[1]);mon.value=MON[mi]||"";yy.value=m[3].length===2?"20"+m[3]:m[3];
+      const mi=/^\d/.test(mv)?(+mv)-1:MON.findIndex(x=>mv.toUpperCase().startsWith(x));
+      dd.value=String(+dv);mon.value=MONTHS[mi]||"";yy.value=yv.length===2?"20"+yv:yv;
       go(yy);edited();
     });
   });
@@ -889,20 +984,20 @@ function wireDateSegments(side){
       if(inp===dd){
         if(!/\d/.test(ch)) return inp;
         k.buf=(k.buf+ch).slice(-2);
-        if(k.buf.length===1){ if(+k.buf>3){dd.value=pad(+k.buf);next(dd,true);} else {dd.value=k.buf;} }
-        else{ const n=+k.buf; if(n>=1&&n<=31){dd.value=pad(n);next(dd,true);} else {k.buf=ch;dd.value=ch;} }
+        if(k.buf.length===1){ if(+k.buf>3){dd.value=k.buf;next(dd,true);} else {dd.value=k.buf;} }
+        else{ const n=+k.buf; if(n>=1&&n<=31){dd.value=String(n);next(dd,true);} else {k.buf=ch;dd.value=ch;} }
       }else if(inp===mon){
         if(/\d/.test(ch)){
           k.buf=/^\d+$/.test(k.buf)?(k.buf+ch).slice(-2):ch;
-          if(k.buf.length===1){ if(+k.buf>=2){mon.value=MON[+k.buf-1];k.buf="";hideMon();next(mon,true);} else {mon.value=k.buf;showMon();} }
-          else{ const n=+k.buf; if(n>=1&&n<=12){mon.value=MON[n-1];k.buf="";hideMon();next(mon,true);} else {k.buf=ch;mon.value=ch;showMon();} }
+          if(k.buf.length===1){ if(+k.buf>=2){mon.value=MONTHS[+k.buf-1];k.buf="";hideMon();next(mon,true);} else {mon.value=k.buf;showMon();} }
+          else{ const n=+k.buf; if(n>=1&&n<=12){mon.value=MONTHS[n-1];k.buf="";hideMon();next(mon,true);} else {k.buf=ch;mon.value=ch;showMon();} }
         }else if(/[A-Z]/.test(ch)){
           let letters=(/^[A-Z]+$/.test(k.buf)?k.buf:"")+ch;
           let hits=MON.filter(x=>x.startsWith(letters));
           if(!hits.length){letters=ch;hits=MON.filter(x=>x.startsWith(letters));}
           if(!hits.length) return inp;
           k.buf=letters;
-          if(hits.length===1){mon.value=hits[0];k.buf="";hideMon();next(mon,true);} else {mon.value=letters;showMon();}
+          if(hits.length===1){mon.value=titleMon(hits[0]);k.buf="";hideMon();next(mon,true);} else {mon.value=titleMon(letters);showMon();}
         }
       }else{
         if(!/\d/.test(ch)) return inp;
@@ -914,9 +1009,9 @@ function wireDateSegments(side){
   }
   group.addEventListener("focusout",ev=>{
     if(group.contains(ev.relatedTarget)) return;
-    if(/^\d$/.test(dd.value)&&+dd.value>0) dd.value=pad(+dd.value);
-    if(/^\d$/.test(mon.value)&&+mon.value>=1) mon.value=MON[+mon.value-1];
-    if(/^[A-Z]{1,2}$/.test(mon.value)){const h=MON.find(x=>x.startsWith(mon.value));if(h)mon.value=h;}
+    if(/^0\d$/.test(dd.value)) dd.value=String(+dd.value);
+    if(/^\d$/.test(mon.value)&&+mon.value>=1) mon.value=MONTHS[+mon.value-1];
+    if(/^[A-Za-z]{1,2}$/.test(mon.value)){const h=MON.find(x=>x.startsWith(mon.value.toUpperCase()));if(h)mon.value=titleMon(h);}
     st.get(mon).buf="";hideMon();
     if(yy.value.length===2) yy.value="20"+yy.value;
     fieldEdited(side,true);
@@ -946,31 +1041,38 @@ function svgChevron(dir){
   return dir==="l"?'<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 4L6 8l4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
                   :'<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 }
+/* calendar view: "days", or a month / year grid that replaces the days (picker.col = which month column asked) */
+let picker=null;   // {mode:"months"|"years", col, year, page}
+function titleBtn(text,id,label,onClick,expanded){
+  const b=document.createElement("button");b.type="button";b.className="cal-title body2";b.id=id;
+  b.innerHTML='<span></span>';
+  b.firstChild.textContent=text;b.setAttribute("aria-label",label);b.setAttribute("aria-expanded",String(!!expanded));
+  b.addEventListener("click",onClick);return b;
+}
+function navBtn(dir,id,label,disabled,onClick){
+  const b=document.createElement("button");b.type="button";b.className="cal-nav";b.id=id;b.setAttribute("aria-label",label);b.innerHTML=svgChevron(dir);b.disabled=disabled;b.addEventListener("click",onClick);return b;
+}
 function renderCalendar(){
   const activeId=document.activeElement&&cal.contains(document.activeElement)?document.activeElement.id:null;
   clampView();
-  const n=effMonths(), cur=curIdx(), cy=parts(now()).y;
+  const n=effMonths(), cur=curIdx(), cy=parts(now()).y, cm=parts(now()).m;
   panel.classList.toggle("two",n===2);
   cal.innerHTML="";
   for(let i=0;i<n;i++){
     const idx=viewIdx+i, ym=idxToYM(idx);
     const wrap=document.createElement("div");wrap.className="month";
     const head=document.createElement("div");head.className="cal-head";
-    // prev
-    if(i===0){const b=document.createElement("button");b.type="button";b.className="cal-nav";b.id="cal-prev";b.setAttribute("aria-label","Previous month");b.innerHTML=svgChevron("l");b.disabled=viewIdx<=MIN_YEAR*12;b.addEventListener("click",()=>{viewIdx--;renderCalendar();});head.appendChild(b);}
+    if(i===0) head.appendChild(navBtn("l","cal-prev","Previous month",viewIdx<=MIN_YEAR*12,()=>{viewIdx--;renderCalendar();}));
     else{const s=document.createElement("span");s.className="cal-nav-spacer";head.appendChild(s);}
     const mid=document.createElement("div");mid.className="mid";
-    const ms=document.createElement("select");ms.className="cal-select m body2";ms.id="cal-month-"+i;ms.setAttribute("aria-label","Month"+(n>1?" ("+(i===0?"left":"right")+")":""));
-    MONTHS.forEach((mn,k)=>{const o=document.createElement("option");o.value=k;o.textContent=mn.toUpperCase();o.disabled=ym.y*12+k>cur;if(k===ym.m)o.selected=true;ms.appendChild(o);});
-    const ys=document.createElement("select");ys.className="cal-select y body2";ys.id="cal-year-"+i;ys.setAttribute("aria-label","Year"+(n>1?" ("+(i===0?"left":"right")+")":""));
-    for(let y=MIN_YEAR;y<=cy;y++){const o=document.createElement("option");o.value=y;o.textContent=y;if(y===ym.y)o.selected=true;ys.appendChild(o);}
-    const onSel=()=>{let t=(+ys.value)*12+(+ms.value);if(t>cur)t=cur;viewIdx=t-i;renderCalendar();};
-    ms.addEventListener("change",onSel);ys.addEventListener("change",onSel);
-    mid.appendChild(ms);mid.appendChild(ys);head.appendChild(mid);
-    if(i===n-1){const b=document.createElement("button");b.type="button";b.className="cal-nav";b.id="cal-next";b.setAttribute("aria-label","Next month");b.innerHTML=svgChevron("r");b.disabled=viewIdx+n-1>=cur;b.addEventListener("click",()=>{viewIdx++;renderCalendar();});head.appendChild(b);}
+    const side=n>1?(i===0?" (left)":" (right)"):"";
+    mid.appendChild(titleBtn(MONTHS_FULL[ym.m],"cal-month-"+i,MONTHS_FULL[ym.m]+". Choose month"+side,()=>togglePicker("months",i)));
+    mid.appendChild(titleBtn(String(ym.y),"cal-year-"+i,ym.y+". Choose year"+side,()=>togglePicker("years",i)));
+    head.appendChild(mid);
+    if(i===n-1) head.appendChild(navBtn("r","cal-next","Next month",viewIdx+n-1>=cur,()=>{viewIdx++;renderCalendar();}));
     else{const s=document.createElement("span");s.className="cal-nav-spacer";head.appendChild(s);}
     wrap.appendChild(head);
-    // grid
+    // grid: days of other months are not shown (empty cells)
     const grid=document.createElement("div");grid.className="grid";grid.setAttribute("role","grid");
     grid.setAttribute("aria-label",MONTHS_FULL[ym.m]+" "+ym.y);
     const hr=document.createElement("div");hr.setAttribute("role","row");
@@ -982,8 +1084,7 @@ function renderCalendar(){
       for(let c=0;c<7;c++){
         const day=first+(r*7+c-lead)*DAY, p=parts(day);
         const cell=document.createElement("div");cell.className="cell";cell.setAttribute("role","gridcell");
-        if(p.m!==ym.m){const s=document.createElement("span");s.className="out caption";s.textContent=p.d;s.setAttribute("aria-hidden","true");cell.appendChild(s);}
-        else{
+        if(p.m===ym.m){
           const b=document.createElement("button");b.type="button";b.className="day caption";b.dataset.day=day;b.id="day-"+p.y+"-"+pad(p.m+1)+"-"+pad(p.d);b.textContent=p.d;
           cell.appendChild(b);
         }
@@ -993,9 +1094,53 @@ function renderCalendar(){
     }
     wrap.appendChild(grid);cal.appendChild(wrap);
   }
+  if(picker) buildPop(cur,cy,cm);
   update();
   if(activeId){const el=document.getElementById(activeId);if(el)el.focus();else{const f=cal.querySelector('button.day[tabindex="0"]');if(f)f.focus();}}
 }
+function togglePicker(mode,col){
+  const same=picker&&picker.mode===mode&&picker.col===col;
+  closePop();
+  if(same) return;
+  picker={mode,col};buildPop(curIdx(),parts(now()).y,parts(now()).m);
+  const f=cal.querySelector('.pitem[tabindex="0"]');if(f)f.focus();
+}
+function closePop(){picker=null;cal.querySelectorAll(".pick-pop").forEach(x=>x.remove());cal.querySelectorAll(".cal-title").forEach(b=>b.setAttribute("aria-expanded","false"));}
+function buildPop(cur,cy,cm){
+  const P=picker, colYM=idxToYM(viewIdx+P.col), btn=$((P.mode==="months"?"cal-month-":"cal-year-")+P.col);
+  if(!btn){picker=null;return;}
+  btn.setAttribute("aria-expanded","true");
+  const pop=document.createElement("div");pop.className="pick-pop";pop.setAttribute("role","listbox");
+  const items=[];
+  if(P.mode==="months"){
+    pop.setAttribute("aria-label","Months of "+colYM.y);
+    MONTHS.forEach((m,k)=>items.push({label:m,aria:MONTHS_FULL[k]+" "+colYM.y,dis:colYM.y*12+k>cur,sel:k===colYM.m,now:colYM.y===cy&&k===cm,pick:()=>{viewIdx=colYM.y*12+k-P.col;}}));
+  }else{
+    pop.setAttribute("aria-label","Years");
+    for(let y=MIN_YEAR;y<=cy;y++) items.push({label:String(y),aria:String(y),dis:false,sel:y===colYM.y,now:y===cy,pick:()=>{let t=y*12+colYM.m;if(t>cur)t=cur;viewIdx=t-P.col;}});
+  }
+  const focusIt=items.find(x=>x.sel&&!x.dis)||items.find(x=>x.now)||items[0];
+  items.forEach((x,k)=>{
+    const b=document.createElement("button");b.type="button";b.className="pitem body2"+(x.now?" is-current":"");b.id="pick-"+k;
+    b.textContent=x.label;b.setAttribute("role","option");b.setAttribute("aria-label",x.aria);b.setAttribute("aria-selected",String(x.sel));
+    b.disabled=x.dis;b.tabIndex=x===focusIt?0:-1;
+    b.addEventListener("click",()=>{const mode=P.mode,col=P.col;x.pick();picker=null;renderCalendar();const t=$((mode==="months"?"cal-month-":"cal-year-")+col);if(t)t.focus();});
+    b.addEventListener("keydown",ev=>{
+      const step={ArrowLeft:-1,ArrowRight:1,ArrowUp:-3,ArrowDown:3}[ev.key];
+      if(step==null) return;
+      ev.preventDefault();
+      let j=k+step;
+      while(j>=0&&j<items.length&&items[j].dis) j+=step>0?1:-1;
+      const nb=$("pick-"+j);if(nb&&!nb.disabled)nb.focus();
+    });
+    pop.appendChild(b);
+  });
+  const month=btn.closest(".month");
+  month.appendChild(pop);
+  pop.style.left=Math.max(0,Math.min(btn.offsetLeft,month.clientWidth-pop.offsetWidth))+"px";
+}
+// clicking anywhere else in the panel closes the list (the days stay as they are)
+document.addEventListener("pointerdown",ev=>{if(picker&&!ev.target.closest(".pick-pop,.cal-title"))closePop();},true);
 function paintDays(v){
   const today=dayStart(now());
   const sDay=v.s.day, eDay=v.e.day;
@@ -1086,8 +1231,9 @@ cal.addEventListener("keydown",ev=>{
 });
 
 /* ---- open / close / apply ---- */
-function openPanel(){
-  isOpen=true;hideTip();
+function openPanel(focusSide){
+  isOpen=true;hideTip();picker=null;
+  ctl.classList.add("is-open");
   draftPreset=applied.kind==="preset"?applied.id:"custom";
   renderPresets();
   panel.classList.toggle("expanded",draftPreset==="custom");
@@ -1099,13 +1245,15 @@ function openPanel(){
   focusDay=dayStart(e);hoverDay=null;
   panel.hidden=false;
   trigger.setAttribute("aria-expanded","true");
+  setEditMode(draftPreset==="custom");
   renderCalendar();
-  const target=draftPreset==="custom"?F.start.date:$("preset-"+draftPreset);
+  const target=draftPreset==="custom"?F[focusSide||"start"].date:$("preset-"+draftPreset);
   target.focus();
 }
 function closePanel(returnFocus){
   if(!isOpen) return;
-  isOpen=false;panel.hidden=true;hoverDay=null;
+  isOpen=false;panel.hidden=true;hoverDay=null;picker=null;
+  ctl.classList.remove("is-open","has-error");setEditMode(false);
   F.start.list.hidden=true;F.end.list.hidden=true;F.start.date.hideMon();F.end.date.hideMon();
   trigger.setAttribute("aria-expanded","false");
   if(returnFocus) trigger.focus();
@@ -1118,32 +1266,38 @@ function apply(){
   closePanel(true);renderApplied();
   announce("Time range set to "+displayText(applied)+".");
 }
-trigger.addEventListener("click",()=>{isOpen?closePanel(true):openPanel();});
+// clicking a half of an applied date range opens the picker with that half ready to type
+trigger.addEventListener("click",ev=>{const h=ev.target.closest(".half");isOpen?closePanel(true):openPanel(h?h.dataset.side:null);});
 trigger.addEventListener("keydown",ev=>{if(ev.key==="ArrowDown"&&!isOpen){ev.preventDefault();openPanel();}});
+// the calendar icon and chevron belong to the same select
+ctl.addEventListener("click",ev=>{if(ev.target.closest(".dp-label,.dp-half"))return;isOpen?closePanel(true):openPanel();});
 applyBtn.addEventListener("click",apply);
 cancelBtn.addEventListener("click",()=>{closePanel(true);announce("Changes discarded.");});
-panel.addEventListener("keydown",ev=>{
+function onPickerKey(ev){
+  if(ev.key==="Escape"&&picker){ev.preventDefault();const id=(picker.mode==="months"?"cal-month-":"cal-year-")+picker.col;closePop();const t=$(id);if(t)t.focus();return;}
   if(ev.key==="Escape"){ev.preventDefault();closePanel(true);announce("Changes discarded.");return;}
   if(ev.key==="Enter"&&ev.target.matches("input")){ev.preventDefault();if(!applyBtn.disabled)apply();else announce("Fix the highlighted fields to apply.");}
-});
+}
+panel.addEventListener("keydown",onPickerKey);
+editRow.addEventListener("keydown",onPickerKey);
 document.addEventListener("keydown",ev=>{if(ev.key==="Escape"&&!tooltip.hidden)hideTip();});
 document.addEventListener("pointerdown",ev=>{
   if(!isOpen) return;
   const t=ev.target;
-  if(panel.contains(t)||trigger.contains(t)||t.closest("[data-keep-open]")||t.closest("#chip-time")) return;
+  if(panel.contains(t)||ctl.contains(t)||t.closest("[data-keep-open]")||t.closest("#chip-time")) return;
   closePanel(false);
 });
-panel.addEventListener("focusout",ev=>{
+[panel,editRow].forEach(el=>el.addEventListener("focusout",ev=>{
   const to=ev.relatedTarget;
-  if(isOpen&&to&&!panel.contains(to)&&!trigger.contains(to)&&!to.closest("[data-keep-open]")) closePanel(false);
-});
+  if(isOpen&&to&&!panel.contains(to)&&!ctl.contains(to)&&!to.closest("[data-keep-open]")) closePanel(false);
+}));
 
 /* ---- layout control ---- */
 function setLayout(n){
   layoutMonths=n;
   $("layout-1").setAttribute("aria-pressed",String(n===1));
   $("layout-2").setAttribute("aria-pressed",String(n===2));
-  if(isOpen){ if(n===2&&!narrowMQ.matches&&viewIdx+1>curIdx()) viewIdx--; renderCalendar(); }
+  if(isOpen){ if(n===2&&!narrowMQ.matches&&viewIdx+1>curIdx()) viewIdx--; picker=null; renderCalendar(); }
 }
 $("layout-1").addEventListener("click",()=>setLayout(1));
 $("layout-2").addEventListener("click",()=>setLayout(2));
@@ -1152,8 +1306,20 @@ narrowMQ.addEventListener("change",()=>{if(isOpen)renderCalendar();});
 /* ---- live "now" line ---- */
 const guideBtn=$("guide-btn"), guide=$("guide");
 guideBtn.addEventListener("click",()=>{guide.hidden=!guide.hidden;guideBtn.setAttribute("aria-expanded",String(!guide.hidden));});
-function tick(){const n=now();$("now-line").textContent="Now (UTC): "+fmtDate(n)+" "+hm(n)+". Presets compute from the real current time.";}
+function tick(){const n=now();$("now-line").textContent="Now (UTC): "+rDate(n,true)+" "+hm(n)+". Presets compute from the real current time.";}
 tick();setInterval(tick,15000);
+
+/* ---- search: icon button that expands ---- */
+const search=$("search"), sIn=$("search-input");
+function openSearch(){ if(search.classList.contains("open"))return; search.classList.add("open"); sIn.tabIndex=0; $("search-open").hidden=true; sIn.focus(); }
+function collapseSearch(){ if(sIn.value.trim())return; search.classList.remove("open"); sIn.tabIndex=-1; $("search-open").hidden=false; }
+search.addEventListener("mousedown",ev=>{ if(!search.classList.contains("open")){ev.preventDefault();openSearch();} });
+$("search-open").addEventListener("click",openSearch);
+sIn.addEventListener("input",()=>search.classList.toggle("has-value",sIn.value!==""));
+sIn.addEventListener("keydown",ev=>{ if(ev.key==="Escape"){ sIn.value="";search.classList.remove("has-value");collapseSearch();$("search-open").focus(); } });
+sIn.addEventListener("blur",()=>setTimeout(()=>{ if(!search.contains(document.activeElement)) collapseSearch(); },0));
+$("search-clear").addEventListener("mousedown",ev=>ev.preventDefault());
+$("search-clear").addEventListener("click",()=>{ sIn.value="";search.classList.remove("has-value");sIn.focus(); });
 
 renderApplied();
 })();
