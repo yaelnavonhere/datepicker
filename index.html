@@ -120,7 +120,12 @@ svg{flex:none}
 .preset[aria-pressed="true"]{background:var(--menu-selected);color:var(--text-white)}
 .preset:focus-visible{outline-offset:-2px}
 .dp-main{min-width:0;display:flex;flex-direction:column}
-.time-row{display:grid;grid-template-columns:1fr 1fr;column-gap:8px;padding:0 8px}
+.time-row{display:grid;grid-template-columns:1fr 1fr 24px;column-gap:8px;padding:0 8px}
+.time-row[hidden],.time-add[hidden]{display:none}
+.time-x{align-self:start;margin-top:22px;border:0;background:none;border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.time-x:hover{background:var(--com-hover)}
+.time-add{padding:0 16px 2px}
+.dp-edit.no-time .tm{display:none}
 /* Start / End time: read as text, the select frame shows on hover / focus */
 .time-row .flabel{padding-left:9px}
 .time-row .input{border-color:transparent;font:400 14px/20px var(--font-family)}
@@ -359,7 +364,8 @@ details.scen li{margin:2px 0}
                 <div class="cal" id="dp-cal"></div>
               </div>
               <!-- Start time / End time (Text Input x2) -->
-              <div class="time-row">
+              <div class="time-add" id="time-add"><button type="button" class="btn btn-link" id="add-time"><span aria-hidden="true">+</span> Add time</button></div>
+              <div class="time-row" id="time-row" hidden>
                 <div class="dpf" id="start-time-field">
                   <span class="flabel caption" id="start-time-label">Start time</span>
                   <div class="input time" role="group" aria-labelledby="start-time-label" id="start-time-group">
@@ -382,6 +388,7 @@ details.scen li{margin:2px 0}
                   </div>
                   <ul class="tlist" id="end-time-list" role="listbox" aria-label="End time options" hidden></ul>
                 </div>
+                <button type="button" class="btn btn-icon-24 time-x" id="remove-time" aria-label="Remove time (whole days)" title="Remove time"><img class="i16" src="kit/icons/page/imgClose16Px.svg" alt=""></button>
               </div>
               <!-- helper text: one row, fixed height. Shows the constraint, or the first error in its place -->
               <div class="msg-slot" id="dp-helper" role="alert">
@@ -451,7 +458,7 @@ details.scen li{margin:2px 0}
       <details class="scen"><summary>2. Date range across days</summary><ol class="caption">
         <li>Click <b>Date range</b>: the trigger turns into From – To you can type in, and the calendar and times open below. A date range you applied reopens that way.</li>
         <li>Click a day, then a later day (30 days or fewer). Hover shows the preview band.</li>
-        <li>Start gets 00:00, end gets 23:59 (or the current time if the end is today); the times show in grey next to each date in the trigger.</li>
+        <li>The range covers whole days. To set hours, click <b>+ Add time</b>; the times then show in grey next to each date in the trigger.</li>
         <li>Apply. The trigger shows a short, readable range: no year when it's this year, no times for whole days ("Dec 3 – Dec 5"), times in grey otherwise ("Dec 3 09:00 – Dec 5 18:30"). Hover it for the full value.</li>
         <li>Click the From or To half of an applied range: the picker opens with that half ready to type.</li></ol></details>
       <details class="scen"><summary>3. Same-day range</summary><ol class="caption">
@@ -468,6 +475,7 @@ details.scen li{margin:2px 0}
         <li>Click the year: the same kind of list with the years.</li>
         <li>Pick one and the calendar jumps there. <span class="kbd">Esc</span> or a click elsewhere closes the list.</li></ol></details>
       <details class="scen"><summary>6. Times</summary><ol class="caption">
+        <li>Times are hidden by default: a range covers whole days (00:00 to 23:59, or now when it ends today). Click <b>+ Add time</b> to show Start time and End time; ✕ hides them again and goes back to whole days.</li>
         <li>Start time and End time read as plain text; the field frame shows on hover and focus.</li>
         <li>Click a time: the list opens (30-minute steps), or type: <span class="kbd">1</span><span class="kbd">8</span> jumps to minutes, <span class="kbd">↑</span>/<span class="kbd">↓</span> step.</li>
         <li>Click the grey time next to a date in the trigger: it opens that time's list.</li>
@@ -555,6 +563,7 @@ let layoutMonths=1;
 let viewIdx=monthIdx(now());      // left-most visible month index (y*12+m)
 let focusDay=dayStart(now());
 let hoverDay=null;
+let showTime=false;               // time row hidden by default: ranges are whole days
 let otherFilters=[{id:"sev",label:"Severity",value:"High"},{id:"st",label:"Status",value:"Open"}];
 
 const narrowMQ=window.matchMedia("(max-width: 839px)");
@@ -598,7 +607,7 @@ function resolve(a){
 function displayParts(a){
   const s=a.start, e=a.end, cy=parts(now()).y, ps=parts(s), pe=parts(e);
   const withYear=ps.y!==cy||pe.y!==cy;
-  const wholeDays=hm(s)==="00:00"&&hm(e)==="23:59";
+  const wholeDays=a.wholeDay||(hm(s)==="00:00"&&hm(e)==="23:59");
   const same=dayStart(s)===dayStart(e);
   return {
     start:{date:rDate(s,withYear),time:wholeDays?"":hm(s)},
@@ -716,7 +725,7 @@ function setPreset(id){
   presetList.querySelectorAll(".preset").forEach(b=>b.setAttribute("aria-pressed",String(b.id==="preset-"+id)));
 }
 function onPreset(id){
-  if(id==="custom"){ setPreset("custom"); panel.classList.add("expanded"); F.start.date.focus(); F.start.date.select(); announce("Date range. Select a start date."); return; }
+  if(id==="custom"){ setPreset("custom"); if(!showTime){normalizeTimes();update();} panel.classList.add("expanded"); F.start.date.focus(); F.start.date.select(); announce("Date range. Select a start date."); return; }
   applied={kind:"preset",id};
   closePanel(true);
   renderApplied();
@@ -814,8 +823,22 @@ function clampView(){
   if(viewIdx>maxLeft) viewIdx=maxLeft;
   if(viewIdx<minLeft) viewIdx=minLeft;
 }
+/* whole days: start 00:00, end 23:59 (or now when the end is today) */
+function normalizeTimes(){
+  ["start","end"].forEach(sd=>{const f=F[sd], d=parseDate(f.date.value);
+    if(d!=null&&d<=dayStart(now())){const m=sd==="start"?0:defaultMinutes("end",d);f.hh.value=pad(Math.floor(m/60));f.mm.value=pad(m%60);}});
+}
+function setShowTime(on){
+  showTime=on;
+  $("time-row").hidden=!on;$("time-add").hidden=on;
+  editRow.classList.toggle("no-time",!on);
+  ["start","end"].forEach(sd=>{F[sd].list.hidden=true;});
+}
+$("add-time").addEventListener("click",()=>{setShowTime(true);update();F.start.hh.focus();});
+$("remove-time").addEventListener("click",()=>{setShowTime(false);normalizeTimes();update();$("add-time").focus();announce("Time removed. The range covers whole days.");});
 function fieldEdited(side,fromDate){
   setPreset("custom");
+  if(fromDate&&!showTime) normalizeTimes();
   if(fromDate){
     const f=F[side], d=parseDate(f.date.value);
     if(d!=null&&d<=dayStart(now())){
@@ -1245,6 +1268,8 @@ function openPanel(focusSide){
   focusDay=dayStart(e);hoverDay=null;
   panel.hidden=false;
   trigger.setAttribute("aria-expanded","true");
+  setShowTime(applied.kind==="custom"&&!(applied.wholeDay||(hm(applied.start)==="00:00"&&hm(applied.end)==="23:59")));
+  if(!showTime&&draftPreset==="custom") normalizeTimes();
   setEditMode(draftPreset==="custom");
   renderCalendar();
   const target=draftPreset==="custom"?F[focusSide||"start"].date:$("preset-"+draftPreset);
@@ -1262,7 +1287,7 @@ function apply(){
   const v=validate();
   if(!v.valid){update();return;}
   if(draftPreset!=="custom") applied={kind:"preset",id:draftPreset};
-  else applied={kind:"custom",start:v.s.ms,end:v.e.ms};
+  else applied={kind:"custom",start:v.s.ms,end:v.e.ms,wholeDay:!showTime};
   closePanel(true);renderApplied();
   announce("Time range set to "+displayText(applied)+".");
 }
