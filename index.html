@@ -51,16 +51,6 @@ svg{flex:none}
 .cards .card{flex:1;min-width:0}
 .kpi-row{display:flex;gap:8px;flex-wrap:wrap}
 .filter-inputs{gap:8px;flex-wrap:wrap;height:auto}
-/* search: icon button that expands into the field (takes room from the filter bar) */
-.search{width:40px;flex:0 0 40px;padding:0;justify-content:center;cursor:pointer;overflow:hidden;transition:flex-basis .18s ease,width .18s ease}
-.search:hover{border-color:var(--text-secondary)}
-.search input{width:0;flex:0 0 0;opacity:0;pointer-events:none}
-.search .s-clear{display:none;border:0;background:none;padding:0;cursor:pointer;width:16px;height:16px;flex:none}
-.search.open{width:auto;flex:1 1 567px;max-width:567px;min-width:220px;padding:5px 7px;justify-content:flex-start;cursor:text}
-.search.open input{flex:1;opacity:1;pointer-events:auto}
-.search.open:focus-within{border-color:var(--com-active)}
-.search.open:focus-within .ico-search{color:var(--icon-active)}
-.search.open.has-value .s-clear{display:inline-flex}
 .trig-wrap{position:relative;display:flex;min-width:0;max-width:100%}
 /* time trigger: one select split into From | To */
 .dp-trigger{color:var(--text-primary);min-width:168px;max-width:100%;cursor:pointer;text-align:left;gap:8px;overflow:visible}
@@ -75,7 +65,7 @@ svg{flex:none}
 .dp-label .half:hover{background:var(--com-hover)}
 .dp-label .sep,.dp-edit .sep{color:var(--text-tertiary);padding:0 4px}
 .tm{color:var(--text-secondary);margin-left:6px;font-variant-numeric:tabular-nums}
-.dp-edit{flex:1;display:flex;align-items:center;min-width:0;white-space:nowrap}
+.dp-edit{flex:1 0 auto;display:flex;align-items:center;min-width:0;white-space:nowrap;padding:0 4px}
 .dp-edit[hidden],.dp-label[hidden]{display:none}
 .dp-half{position:relative;display:flex;align-items:center;height:30px;padding:0 4px;margin:0 -4px;border-radius:4px;cursor:text}
 .dp-half:hover{background:var(--com-hover)}
@@ -96,8 +86,7 @@ svg{flex:none}
 .chip{border:0;cursor:pointer}
 .chip .cv{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chip .x{display:inline-flex;border:0;background:none;padding:0;cursor:pointer}
-.list-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:40px}
-.list-bar .note{color:var(--text-tertiary)}
+.table-footer .note{color:var(--text-tertiary)}
 .table{gap:16px}
 .th .label{padding-left:8px}
 .td{padding:0 8px}
@@ -105,6 +94,84 @@ svg{flex:none}
 .table-footer .count{color:var(--text-tertiary);font:400 12px/18px var(--font-family);margin-left:auto}
 @media (max-width:1099px){.sidemenu{display:none}}
 .filter-bar{position:relative}
+/* ---------- table header (DS3 Patterns "New Table header" 29467:14037): filters + table actions in one row ---------- */
+.tbl-head{display:flex;flex-direction:column;gap:8px}
+.th-main{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;min-height:40px}
+.th-main[hidden],.selections[hidden],.hide-sel[hidden]{display:none}
+/* narrower screens: the actions drop to their own line instead of overlapping the filters */
+.th-main .filter-inputs{flex-wrap:nowrap;align-items:center;height:40px;flex:none}
+.th-right{display:flex;align-items:center;gap:16px;justify-content:flex-end;flex:0 0 auto;margin-left:auto}
+.th-actions{display:flex;gap:8px}
+.th-main.bulk{padding-left:8px}
+.btn-tbar .mi{color:var(--icon-strong)}
+.btn-tbar.danger .mi{color:var(--text-error)}
+.btn-tbar.primary{background:var(--btn-primary-default);color:var(--text-button-light)}
+.btn-tbar.primary:hover{background:var(--btn-primary-hover)}
+.btn-tbar.primary .mi{color:var(--text-button-light)}
+.btn-ghost .mi{color:var(--btn-ghost-default)}
+/* Hide / Show selections lives in the chips row (right side, after Clear All) */
+/* Hide Selections: in the bar; folds to an icon with a tooltip when the row is short of room */
+.hide-sel{height:40px;padding:6px 8px}
+.th-main.compact .hide-sel{width:40px;padding:0}
+.th-main.compact .hide-sel span{display:none}
+/* fixed-width time trigger: the bar never reflows; in edit mode the field floats wider over its neighbours */
+.th-main .trig-wrap{width:272px;height:40px;flex:none}
+.th-main .dp-trigger{width:100%;min-width:0}
+.th-main .dp-label>span:last-child{overflow:hidden;text-overflow:ellipsis}
+/* typing a range: dates only in the trigger (times are set in the panel), so the width never changes */
+.th-main .dp-edit .tm{display:none}
+/* overflow menu for the 3rd action */
+.more-wrap{position:relative}
+.more-menu{position:absolute;right:0;top:calc(100% + 4px);z-index:30;min-width:180px;background:var(--bg-dropdown);border:1px solid var(--com-outline);border-radius:4px;box-shadow:var(--shadow-dropdown);padding:7px;margin:0;list-style:none;display:flex;flex-direction:column;gap:4px}
+.more-menu[hidden]{display:none}
+.more-menu button{display:flex;align-items:center;gap:8px;width:100%;height:32px;padding:0 8px;border:0;border-radius:4px;background:none;color:var(--text-secondary);cursor:pointer;font:400 14px/20px var(--font-family);white-space:nowrap}
+.more-menu button:hover,.more-menu button:focus-visible{background:var(--tree-hover);color:var(--text-primary)}
+.more-menu .mi,.more-menu .ico{color:var(--icon-default)}
+.btn-icon-40g{width:40px;height:40px;padding:0;color:var(--btn-ghost-default)}
+.btn-icon-40g:hover{background:var(--com-hover)}
+.mi.mi-more{-webkit-mask-image:url("data:image/svg+xml,%3Csvg width=%2216%22 height=%2216%22 viewBox=%220 0 16 16%22 fill=%22none%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cpath d=%22M7.99984 11.3333C8.73622 11.3333 9.33317 11.9303 9.33317 12.6667C9.33317 13.403 8.73622 14 7.99984 14C7.26346 14 6.6665 13.403 6.6665 12.6667C6.6665 11.9303 7.26346 11.3333 7.99984 11.3333Z%22 fill=%22white%22/%3E%3Cpath d=%22M7.99984 6.66667C8.73622 6.66667 9.33317 7.26362 9.33317 8C9.33317 8.73638 8.73622 9.33333 7.99984 9.33333C7.26346 9.33333 6.6665 8.73638 6.6665 8C6.6665 7.26362 7.26346 6.66667 7.99984 6.66667Z%22 fill=%22white%22/%3E%3Cpath d=%22M7.99984 2C8.73622 2 9.33317 2.59695 9.33317 3.33333C9.33317 4.06971 8.73622 4.66667 7.99984 4.66667C7.26346 4.66667 6.6665 4.06971 6.6665 3.33333C6.6665 2.59695 7.26346 2 7.99984 2Z%22 fill=%22white%22/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg width=%2216%22 height=%2216%22 viewBox=%220 0 16 16%22 fill=%22none%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cpath d=%22M7.99984 11.3333C8.73622 11.3333 9.33317 11.9303 9.33317 12.6667C9.33317 13.403 8.73622 14 7.99984 14C7.26346 14 6.6665 13.403 6.6665 12.6667C6.6665 11.9303 7.26346 11.3333 7.99984 11.3333Z%22 fill=%22white%22/%3E%3Cpath d=%22M7.99984 6.66667C8.73622 6.66667 9.33317 7.26362 9.33317 8C9.33317 8.73638 8.73622 9.33333 7.99984 9.33333C7.26346 9.33333 6.6665 8.73638 6.6665 8C6.6665 7.26362 7.26346 6.66667 7.99984 6.66667Z%22 fill=%22white%22/%3E%3Cpath d=%22M7.99984 2C8.73622 2 9.33317 2.59695 9.33317 3.33333C9.33317 4.06971 8.73622 4.66667 7.99984 4.66667C7.26346 4.66667 6.6665 4.06971 6.6665 3.33333C6.6665 2.59695 7.26346 2 7.99984 2Z%22 fill=%22white%22/%3E%3C/svg%3E")}
+.mi.mi-columns{-webkit-mask-image:url("data:image/svg+xml,%3Csvg width=%2216%22 height=%2216%22 viewBox=%220 0 16 16%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cpath d=%22M3 2.5h10A1.5 1.5 0 0 1 14.5 4v8a1.5 1.5 0 0 1-1.5 1.5H3A1.5 1.5 0 0 1 1.5 12V4A1.5 1.5 0 0 1 3 2.5Zm0 1.3a.2.2 0 0 0-.2.2v8c0 .1.1.2.2.2h2.4V3.8H3Zm3.7 0v8.4h2.6V3.8H6.7Zm3.9 0v8.4H13c.1 0 .2-.1.2-.2V4a.2.2 0 0 0-.2-.2h-2.4Z%22 fill=%22white%22/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg width=%2216%22 height=%2216%22 viewBox=%220 0 16 16%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cpath d=%22M3 2.5h10A1.5 1.5 0 0 1 14.5 4v8a1.5 1.5 0 0 1-1.5 1.5H3A1.5 1.5 0 0 1 1.5 12V4A1.5 1.5 0 0 1 3 2.5Zm0 1.3a.2.2 0 0 0-.2.2v8c0 .1.1.2.2.2h2.4V3.8H3Zm3.7 0v8.4h2.6V3.8H6.7Zm3.9 0v8.4H13c.1 0 .2-.1.2-.2V4a.2.2 0 0 0-.2-.2h-2.4Z%22 fill=%22white%22/%3E%3C/svg%3E")}
+.mi.mi-eye{-webkit-mask-image:url("data:image/svg+xml,%3Csvg width=%2216%22 height=%2216%22 viewBox=%220 0 16 16%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cpath d=%22M8 3.3c3 0 5.4 1.9 6.6 4.4a.7.7 0 0 1 0 .6C13.4 10.8 11 12.7 8 12.7S2.6 10.8 1.4 8.3a.7.7 0 0 1 0-.6C2.6 5.2 5 3.3 8 3.3Zm0 1.4c-2.3 0-4.2 1.4-5.2 3.3 1 1.9 2.9 3.3 5.2 3.3s4.2-1.4 5.2-3.3c-1-1.9-2.9-3.3-5.2-3.3Zm0 1.1a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 0 1 0-4.4Z%22 fill=%22white%22/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg width=%2216%22 height=%2216%22 viewBox=%220 0 16 16%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cpath d=%22M8 3.3c3 0 5.4 1.9 6.6 4.4a.7.7 0 0 1 0 .6C13.4 10.8 11 12.7 8 12.7S2.6 10.8 1.4 8.3a.7.7 0 0 1 0-.6C2.6 5.2 5 3.3 8 3.3Zm0 1.4c-2.3 0-4.2 1.4-5.2 3.3 1 1.9 2.9 3.3 5.2 3.3s4.2-1.4 5.2-3.3c-1-1.9-2.9-3.3-5.2-3.3Zm0 1.1a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 0 1 0-4.4Z%22 fill=%22white%22/%3E%3C/svg%3E")}
+/* while search is open, Hide Selections folds to its icon to give the field room */
+/* selections row: chips + Save Filters, Clear All on the right */
+.selections{padding:4px 8px}
+.sel-chips{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;flex:1;min-width:0}
+.sel-chips .chips{display:flex;flex-wrap:wrap;gap:8px}
+.sel-save{height:24px;padding:0;gap:4px}
+.sel-clear{height:24px;padding:0;gap:4px;color:var(--btn-outline-default)}
+.sel-clear:hover{color:var(--text-link-hover)}
+/* search + filter share one slot: the search icon opens a field that takes the filter button's place,
+   and the filter button docks inside the field's end */
+.sf{display:flex;gap:8px;align-items:center;flex:none}
+.sf.open{flex:none}
+.sf .filter-btn{flex:none}
+.sf-open{width:40px;padding:0}
+.sf-open .ico{color:var(--icon-default)}
+.sf-open:hover,.filter-btn:hover{border-color:var(--text-secondary)}
+.sf-field{display:none;width:340px;flex:none;padding:5px 4px 5px 7px;overflow:hidden}
+.sf.open .sf-open,.sf.open .filter-btn{display:none}
+.sf.open .sf-field{display:flex;animation:sfIn .18s ease}
+@keyframes sfIn{from{width:88px}to{width:340px}}
+.sf-field:focus-within{border-color:var(--com-active)}
+.sf-field:focus-within .ico-search{color:var(--icon-active)}
+.sf-field .s-clear{display:none;border:0;background:none;padding:0;cursor:pointer;flex:none;color:var(--icon-default)}
+.sf-field.has-value .s-clear{display:inline-flex}
+.sf-div{width:1px;height:24px;background:var(--com-dividers);flex:none}
+.sf-filter{display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 6px;border:0;border-radius:4px;background:none;cursor:pointer;flex:none}
+.sf-filter:hover{background:var(--com-hover)}
+@media (prefers-reduced-motion:reduce){.sf.open .sf-field{animation:none}}
+.mi{display:inline-block;width:16px;height:16px;flex:none;background-color:currentColor;-webkit-mask:no-repeat center/16px 16px;mask:no-repeat center/16px 16px}
+.mi-plus{-webkit-mask-image:url("data:image/svg+xml,%3Csvg width=%2216%22 height=%2216%22 viewBox=%220 0 16 16%22 fill=%22none%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cpath d=%22M12.6666 7.33317H8.66663V3.33317C8.66663 2.96498 8.36815 2.6665 7.99996 2.6665C7.63177 2.6665 7.33329 2.96498 7.33329 3.33317V7.33317H3.33329C2.9651 7.33317 2.66663 7.63165 2.66663 7.99984C2.66663 8.36803 2.9651 8.6665 3.33329 8.6665H7.33329V12.6665C7.33329 13.0347 7.63177 13.3332 7.99996 13.3332C8.36815 13.3332 8.66663 13.0347 8.66663 12.6665V8.6665H12.6666C13.0348 8.6665 13.3333 8.36803 13.3333 7.99984C13.3333 7.63165 13.0348 7.33317 12.6666 7.33317Z%22 fill=%22%23C0C0C4%22/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg width=%2216%22 height=%2216%22 viewBox=%220 0 16 16%22 fill=%22none%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cpath d=%22M12.6666 7.33317H8.66663V3.33317C8.66663 2.96498 8.36815 2.6665 7.99996 2.6665C7.63177 2.6665 7.33329 2.96498 7.33329 3.33317V7.33317H3.33329C2.9651 7.33317 2.66663 7.63165 2.66663 7.99984C2.66663 8.36803 2.9651 8.6665 3.33329 8.6665H7.33329V12.6665C7.33329 13.0347 7.63177 13.3332 7.99996 13.3332C8.36815 13.3332 8.66663 13.0347 8.66663 12.6665V8.6665H12.6666C13.0348 8.6665 13.3333 8.36803 13.3333 7.99984C13.3333 7.63165 13.0348 7.33317 12.6666 7.33317Z%22 fill=%22%23C0C0C4%22/%3E%3C/svg%3E")}
+.mi-delete{-webkit-mask-image:url("data:image/svg+xml,%3Csvg width=%2216%22 height=%2216%22 viewBox=%220 0 16 16%22 fill=%22none%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cpath d=%22M6.66663 7.3335C6.84344 7.3335 7.01296 7.40378 7.13798 7.52881C7.263 7.65383 7.33329 7.82335 7.33329 8.00016V10.6668C7.33329 10.8436 7.263 11.0132 7.13798 11.1382C7.01296 11.2632 6.84344 11.3335 6.66663 11.3335C6.48982 11.3335 6.3203 11.2632 6.19527 11.1382C6.07025 11.0132 5.99996 10.8436 5.99996 10.6668L5.99996 8.00016C5.99996 7.82335 6.07025 7.65383 6.19527 7.52881C6.3203 7.40378 6.48982 7.3335 6.66663 7.3335Z%22 fill=%22%23FF4842%22/%3E%3Cpath d=%22M9.33329 7.3335C9.5101 7.3335 9.67962 7.40378 9.80465 7.52881C9.92967 7.65383 9.99996 7.82335 9.99996 8.00016V10.6668C9.99996 10.8436 9.92967 11.0132 9.80465 11.1382C9.67962 11.2632 9.5101 11.3335 9.33329 11.3335C9.15648 11.3335 8.98696 11.2632 8.86194 11.1382C8.73691 11.0132 8.66663 10.8436 8.66663 10.6668V8.00016C8.66663 7.82335 8.73691 7.65383 8.86194 7.52881C8.98696 7.40378 9.15648 7.3335 9.33329 7.3335Z%22 fill=%22%23FF4842%22/%3E%3Cpath d=%22M12.6666 12.0002C12.6666 12.7074 12.3855 13.3855 11.8854 13.8856C11.3853 14.3857 10.7072 14.6668 9.99996 14.6668L5.99996 14.6668C5.29272 14.6668 4.61464 14.3857 4.11454 13.8856C3.61445 13.3855 3.33329 12.7074 3.33329 12.0002L3.33329 5.3335C3.15648 5.3335 2.98696 5.26321 2.86194 5.13818C2.73691 5.01316 2.66663 4.84364 2.66663 4.66683C2.66663 4.49002 2.73691 4.3205 2.86194 4.19548C2.98696 4.07045 3.15648 4.00016 3.33329 4.00016H5.33329V3.3335C5.33329 2.80306 5.54416 2.29451 5.91923 1.91943C6.2943 1.54436 6.80286 1.3335 7.33329 1.3335H8.66663C9.19706 1.3335 9.70562 1.54436 10.0807 1.91943C10.4558 2.29451 10.6666 2.80306 10.6666 3.3335V4.00016L12.6666 4.00016C12.8434 4.00016 13.013 4.07045 13.138 4.19548C13.263 4.3205 13.3333 4.49002 13.3333 4.66683C13.3333 4.84364 13.263 5.01316 13.138 5.13818C13.013 5.26321 12.8434 5.3335 12.6666 5.3335L12.6666 12.0002ZM4.66663 12.0002C4.66663 12.3538 4.8072 12.6928 5.05725 12.9429C5.3073 13.1929 5.64634 13.3335 5.99996 13.3335L9.99996 13.3335C10.3536 13.3335 10.6926 13.1929 10.9427 12.9429C11.1927 12.6928 11.3333 12.3538 11.3333 12.0002L11.3333 5.3335L4.66663 5.3335L4.66663 12.0002ZM7.33329 2.66683C7.15648 2.66683 6.98696 2.73712 6.86194 2.86214C6.73691 2.98717 6.66663 3.15668 6.66663 3.3335V4.00016L9.33329 4.00016V3.3335C9.33329 3.15668 9.263 2.98717 9.13798 2.86214C9.01296 2.73712 8.84344 2.66683 8.66663 2.66683H7.33329Z%22 fill-rule=%22evenodd%22 clip-rule=%22evenodd%22 fill=%22%23FF4842%22/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg width=%2216%22 height=%2216%22 viewBox=%220 0 16 16%22 fill=%22none%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cpath d=%22M6.66663 7.3335C6.84344 7.3335 7.01296 7.40378 7.13798 7.52881C7.263 7.65383 7.33329 7.82335 7.33329 8.00016V10.6668C7.33329 10.8436 7.263 11.0132 7.13798 11.1382C7.01296 11.2632 6.84344 11.3335 6.66663 11.3335C6.48982 11.3335 6.3203 11.2632 6.19527 11.1382C6.07025 11.0132 5.99996 10.8436 5.99996 10.6668L5.99996 8.00016C5.99996 7.82335 6.07025 7.65383 6.19527 7.52881C6.3203 7.40378 6.48982 7.3335 6.66663 7.3335Z%22 fill=%22%23FF4842%22/%3E%3Cpath d=%22M9.33329 7.3335C9.5101 7.3335 9.67962 7.40378 9.80465 7.52881C9.92967 7.65383 9.99996 7.82335 9.99996 8.00016V10.6668C9.99996 10.8436 9.92967 11.0132 9.80465 11.1382C9.67962 11.2632 9.5101 11.3335 9.33329 11.3335C9.15648 11.3335 8.98696 11.2632 8.86194 11.1382C8.73691 11.0132 8.66663 10.8436 8.66663 10.6668V8.00016C8.66663 7.82335 8.73691 7.65383 8.86194 7.52881C8.98696 7.40378 9.15648 7.3335 9.33329 7.3335Z%22 fill=%22%23FF4842%22/%3E%3Cpath d=%22M12.6666 12.0002C12.6666 12.7074 12.3855 13.3855 11.8854 13.8856C11.3853 14.3857 10.7072 14.6668 9.99996 14.6668L5.99996 14.6668C5.29272 14.6668 4.61464 14.3857 4.11454 13.8856C3.61445 13.3855 3.33329 12.7074 3.33329 12.0002L3.33329 5.3335C3.15648 5.3335 2.98696 5.26321 2.86194 5.13818C2.73691 5.01316 2.66663 4.84364 2.66663 4.66683C2.66663 4.49002 2.73691 4.3205 2.86194 4.19548C2.98696 4.07045 3.15648 4.00016 3.33329 4.00016H5.33329V3.3335C5.33329 2.80306 5.54416 2.29451 5.91923 1.91943C6.2943 1.54436 6.80286 1.3335 7.33329 1.3335H8.66663C9.19706 1.3335 9.70562 1.54436 10.0807 1.91943C10.4558 2.29451 10.6666 2.80306 10.6666 3.3335V4.00016L12.6666 4.00016C12.8434 4.00016 13.013 4.07045 13.138 4.19548C13.263 4.3205 13.3333 4.49002 13.3333 4.66683C13.3333 4.84364 13.263 5.01316 13.138 5.13818C13.013 5.26321 12.8434 5.3335 12.6666 5.3335L12.6666 12.0002ZM4.66663 12.0002C4.66663 12.3538 4.8072 12.6928 5.05725 12.9429C5.3073 13.1929 5.64634 13.3335 5.99996 13.3335L9.99996 13.3335C10.3536 13.3335 10.6926 13.1929 10.9427 12.9429C11.1927 12.6928 11.3333 12.3538 11.3333 12.0002L11.3333 5.3335L4.66663 5.3335L4.66663 12.0002ZM7.33329 2.66683C7.15648 2.66683 6.98696 2.73712 6.86194 2.86214C6.73691 2.98717 6.66663 3.15668 6.66663 3.3335V4.00016L9.33329 4.00016V3.3335C9.33329 3.15668 9.263 2.98717 9.13798 2.86214C9.01296 2.73712 8.84344 2.66683 8.66663 2.66683H7.33329Z%22 fill-rule=%22evenodd%22 clip-rule=%22evenodd%22 fill=%22%23FF4842%22/%3E%3C/svg%3E")}
+.mi-edit{-webkit-mask-image:url("data:image/svg+xml,%3Csvg width=%2216%22 height=%2216%22 viewBox=%220 0 16 16%22 fill=%22none%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cpath d=%22M12.6666 13.3327C13.0348 13.3327 13.3332 13.6312 13.3333 13.9994C13.3333 14.3676 13.0348 14.6661 12.6666 14.6661H3.33329C2.96511 14.6661 2.66663 14.3676 2.66663 13.9994C2.66669 13.6312 2.96515 13.3327 3.33329 13.3327H12.6666Z%22 fill=%22%23C0C0C4%22/%3E%3Cpath d=%22M8.2747 2.11462C9.3161 1.07312 11.0042 1.07312 12.0455 2.11462L12.5507 2.61918C13.5921 3.6607 13.5921 5.34979 12.5507 6.39131L7.94657 10.9955C7.76167 11.1804 7.52643 11.3071 7.27014 11.3594L4.26754 11.9714C3.33122 12.1622 2.50381 11.335 2.69462 10.3985L3.3066 7.39587C3.35883 7.13951 3.48557 6.90381 3.67053 6.71879L8.2747 2.11462ZM4.61324 7.66215L4.00126 10.6648L7.00387 10.0528L7.05725 9.99939L4.66663 7.60876L4.61324 7.66215ZM5.60933 6.6654L7.99996 9.05668L10.3906 6.6654L7.99996 4.27478L5.60933 6.6654ZM11.1028 3.05733C10.5822 2.53667 9.73812 2.53668 9.21741 3.05733L8.94267 3.33207L11.3333 5.72269L11.608 5.44795C12.1284 4.92723 12.1284 4.08324 11.608 3.56254L11.1028 3.05733Z%22 fill-rule=%22evenodd%22 clip-rule=%22evenodd%22 fill=%22%23C0C0C4%22/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg width=%2216%22 height=%2216%22 viewBox=%220 0 16 16%22 fill=%22none%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cpath d=%22M12.6666 13.3327C13.0348 13.3327 13.3332 13.6312 13.3333 13.9994C13.3333 14.3676 13.0348 14.6661 12.6666 14.6661H3.33329C2.96511 14.6661 2.66663 14.3676 2.66663 13.9994C2.66669 13.6312 2.96515 13.3327 3.33329 13.3327H12.6666Z%22 fill=%22%23C0C0C4%22/%3E%3Cpath d=%22M8.2747 2.11462C9.3161 1.07312 11.0042 1.07312 12.0455 2.11462L12.5507 2.61918C13.5921 3.6607 13.5921 5.34979 12.5507 6.39131L7.94657 10.9955C7.76167 11.1804 7.52643 11.3071 7.27014 11.3594L4.26754 11.9714C3.33122 12.1622 2.50381 11.335 2.69462 10.3985L3.3066 7.39587C3.35883 7.13951 3.48557 6.90381 3.67053 6.71879L8.2747 2.11462ZM4.61324 7.66215L4.00126 10.6648L7.00387 10.0528L7.05725 9.99939L4.66663 7.60876L4.61324 7.66215ZM5.60933 6.6654L7.99996 9.05668L10.3906 6.6654L7.99996 4.27478L5.60933 6.6654ZM11.1028 3.05733C10.5822 2.53667 9.73812 2.53668 9.21741 3.05733L8.94267 3.33207L11.3333 5.72269L11.608 5.44795C12.1284 4.92723 12.1284 4.08324 11.608 3.56254L11.1028 3.05733Z%22 fill-rule=%22evenodd%22 clip-rule=%22evenodd%22 fill=%22%23C0C0C4%22/%3E%3C/svg%3E")}
+.mi-user{-webkit-mask-image:url("data:image/svg+xml,%3Csvg preserveAspectRatio=%22none%22 overflow=%22visible%22 style=%22display: block;%22 width=%2216%22 height=%2216%22 viewBox=%220 0 16 16%22 fill=%22none%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%0A%3Cg id=%22Menu Icons/User - 16px%22%3E%0A%3Cg id=%22Vector%22%3E%0A%3Cpath d=%22M10 8.66699C11.8409 8.66699 13.333 10.1591 13.333 12C13.333 13.1046 12.4376 14 11.333 14H4.66699C3.56243 14 2.66699 13.1046 2.66699 12C2.66699 10.1591 4.15905 8.66699 6 8.66699H10ZM6 10C4.89543 10 4 10.8954 4 12C4 12.3682 4.29881 12.667 4.66699 12.667H11.333C11.7012 12.667 12 12.3682 12 12C12 10.8954 11.1046 10 10 10H6Z%22 fill-rule=%22evenodd%22 clip-rule=%22evenodd%22 fill=%22%23C0C0C4%22/%3E%0A%3Cpath d=%22M8 2C9.84082 2 11.3328 3.49221 11.333 5.33301C11.333 7.17395 9.84093 8.66699 8 8.66699C6.15905 8.66699 4.66699 7.17395 4.66699 5.33301C4.66717 3.49221 6.15916 2 8 2ZM8 3.33301C6.89551 3.33301 6.00018 4.22859 6 5.33301C6 6.43757 6.8954 7.33301 8 7.33301C9.1046 7.33301 10 6.43757 10 5.33301C9.99982 4.22859 9.10449 3.33301 8 3.33301Z%22 fill-rule=%22evenodd%22 clip-rule=%22evenodd%22 fill=%22%23C0C0C4%22/%3E%0A%3C/g%3E%0A%3C/g%3E%0A%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg preserveAspectRatio=%22none%22 overflow=%22visible%22 style=%22display: block;%22 width=%2216%22 height=%2216%22 viewBox=%220 0 16 16%22 fill=%22none%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%0A%3Cg id=%22Menu Icons/User - 16px%22%3E%0A%3Cg id=%22Vector%22%3E%0A%3Cpath d=%22M10 8.66699C11.8409 8.66699 13.333 10.1591 13.333 12C13.333 13.1046 12.4376 14 11.333 14H4.66699C3.56243 14 2.66699 13.1046 2.66699 12C2.66699 10.1591 4.15905 8.66699 6 8.66699H10ZM6 10C4.89543 10 4 10.8954 4 12C4 12.3682 4.29881 12.667 4.66699 12.667H11.333C11.7012 12.667 12 12.3682 12 12C12 10.8954 11.1046 10 10 10H6Z%22 fill-rule=%22evenodd%22 clip-rule=%22evenodd%22 fill=%22%23C0C0C4%22/%3E%0A%3Cpath d=%22M8 2C9.84082 2 11.3328 3.49221 11.333 5.33301C11.333 7.17395 9.84093 8.66699 8 8.66699C6.15905 8.66699 4.66699 7.17395 4.66699 5.33301C4.66717 3.49221 6.15916 2 8 2ZM8 3.33301C6.89551 3.33301 6.00018 4.22859 6 5.33301C6 6.43757 6.8954 7.33301 8 7.33301C9.1046 7.33301 10 6.43757 10 5.33301C9.99982 4.22859 9.10449 3.33301 8 3.33301Z%22 fill-rule=%22evenodd%22 clip-rule=%22evenodd%22 fill=%22%23C0C0C4%22/%3E%0A%3C/g%3E%0A%3C/g%3E%0A%3C/svg%3E")}
+.mi-status{-webkit-mask-image:url("data:image/svg+xml,%3Csvg preserveAspectRatio=%22none%22 overflow=%22visible%22 style=%22display: block;%22 width=%2216%22 height=%2216%22 viewBox=%220 0 16 16%22 fill=%22none%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%0A%3Cg id=%22Status - 16px%22%3E%0A%3Cg id=%22Vector%22%3E%0A%3Cpath d=%22M8 6.87018C8.27607 6.87018 8.49989 7.09985 8.5 7.38317V9.43579C8.5 9.71921 8.27614 9.94944 8 9.94944C7.72386 9.94944 7.5 9.71922 7.5 9.43579V7.38317C7.50011 7.09985 7.72393 6.87018 8 6.87018Z%22 fill=%22%23C0C0C4%22/%3E%0A%3Cpath d=%22M8 5.33055C8.27609 5.33055 8.49992 5.56019 8.5 5.84354C8.5 6.12696 8.27614 6.35718 8 6.35719C7.72386 6.35719 7.5 6.12696 7.5 5.84354C7.50008 5.56019 7.72391 5.33055 8 5.33055Z%22 fill=%22%23C0C0C4%22/%3E%0A%3Cpath d=%22M8 2C11.3137 2 14 4.6868 14 8.00033C13.9998 11.3137 11.3136 14 8 14C4.6864 14 2.00018 11.3137 2 8.00033C2 4.6868 4.68629 2 8 2ZM8 3.20046C5.34903 3.20046 3.19987 5.3495 3.19987 8.00033C3.20005 10.651 5.34914 12.7995 8 12.7995C10.6509 12.7995 12.8 10.651 12.8001 8.00033C12.8001 5.3495 10.651 3.20046 8 3.20046Z%22 fill-rule=%22evenodd%22 clip-rule=%22evenodd%22 fill=%22%23C0C0C4%22/%3E%0A%3C/g%3E%0A%3C/g%3E%0A%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg preserveAspectRatio=%22none%22 overflow=%22visible%22 style=%22display: block;%22 width=%2216%22 height=%2216%22 viewBox=%220 0 16 16%22 fill=%22none%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%0A%3Cg id=%22Status - 16px%22%3E%0A%3Cg id=%22Vector%22%3E%0A%3Cpath d=%22M8 6.87018C8.27607 6.87018 8.49989 7.09985 8.5 7.38317V9.43579C8.5 9.71921 8.27614 9.94944 8 9.94944C7.72386 9.94944 7.5 9.71922 7.5 9.43579V7.38317C7.50011 7.09985 7.72393 6.87018 8 6.87018Z%22 fill=%22%23C0C0C4%22/%3E%0A%3Cpath d=%22M8 5.33055C8.27609 5.33055 8.49992 5.56019 8.5 5.84354C8.5 6.12696 8.27614 6.35718 8 6.35719C7.72386 6.35719 7.5 6.12696 7.5 5.84354C7.50008 5.56019 7.72391 5.33055 8 5.33055Z%22 fill=%22%23C0C0C4%22/%3E%0A%3Cpath d=%22M8 2C11.3137 2 14 4.6868 14 8.00033C13.9998 11.3137 11.3136 14 8 14C4.6864 14 2.00018 11.3137 2 8.00033C2 4.6868 4.68629 2 8 2ZM8 3.20046C5.34903 3.20046 3.19987 5.3495 3.19987 8.00033C3.20005 10.651 5.34914 12.7995 8 12.7995C10.6509 12.7995 12.8 10.651 12.8001 8.00033C12.8001 5.3495 10.651 3.20046 8 3.20046Z%22 fill-rule=%22evenodd%22 clip-rule=%22evenodd%22 fill=%22%23C0C0C4%22/%3E%0A%3C/g%3E%0A%3C/g%3E%0A%3C/svg%3E")}
+.mi-hide{-webkit-mask-image:url("data:image/svg+xml,%3Csvg preserveAspectRatio=%22none%22 overflow=%22visible%22 style=%22display: block;%22 width=%2216%22 height=%2216%22 viewBox=%220 0 16 16%22 fill=%22none%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%0A%3Cg id=%22Hide - 16px%22%3E%0A%3Cg id=%22Vector%22%3E%0A%3Cpath d=%22M2.17578 2.17578C2.41008 1.94149 2.78976 1.94153 3.02409 2.17578L7.22396 6.37565L7.22526 6.375L9.62565 8.77539L9.62435 8.77604L13.8242 12.9759C14.0585 13.2102 14.0585 13.5899 13.8242 13.8242C13.5899 14.0585 13.2102 14.0585 12.9759 13.8242L10.6992 11.5475C9.94178 11.9386 9.04514 12.1999 7.99935 12.1999C4.87066 12.1998 3.07374 9.86923 2.36068 8.68034C2.10732 8.25782 2.10731 7.74218 2.36068 7.31966C2.71659 6.72624 3.34209 5.84774 4.26888 5.11719L2.17578 3.02409C1.94153 2.78976 1.94149 2.41008 2.17578 2.17578ZM5.1263 5.97461C4.3061 6.58566 3.73444 7.36309 3.38997 7.9375C3.375 7.96246 3.37044 7.98335 3.37044 8C3.37044 8.01668 3.37494 8.03813 3.38997 8.06315C4.04792 9.16015 5.53248 10.9999 7.99935 11C8.66957 11 9.26724 10.8637 9.79557 10.6439L8.77539 9.6237C8.5406 9.73595 8.27824 9.80011 8.00065 9.80013C7.00651 9.80013 6.20052 8.99414 6.20052 8C6.20052 7.72228 6.26397 7.45949 6.3763 7.22461L5.1263 5.97461Z%22 fill-rule=%22evenodd%22 clip-rule=%22evenodd%22 fill=%22%23EDEDEE%22/%3E%0A%3Cpath d=%22M8.00065 3.80013C11.1293 3.80026 12.9263 6.13079 13.6393 7.31966C13.8927 7.74218 13.8927 8.25782 13.6393 8.68034C13.4106 9.06177 13.0701 9.56068 12.61 10.0625L11.7611 9.21419C12.1257 8.8104 12.4072 8.40143 12.61 8.06315C12.6251 8.03813 12.6296 8.01668 12.6296 8C12.6296 7.98335 12.625 7.96245 12.61 7.9375C11.9522 6.84056 10.4678 5.00013 8.00065 5C7.85242 5 7.70756 5.00681 7.56641 5.01953L6.5293 3.98242C6.98256 3.86641 7.47277 3.80013 8.00065 3.80013Z%22 fill=%22%23EDEDEE%22/%3E%0A%3C/g%3E%0A%3C/g%3E%0A%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg preserveAspectRatio=%22none%22 overflow=%22visible%22 style=%22display: block;%22 width=%2216%22 height=%2216%22 viewBox=%220 0 16 16%22 fill=%22none%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%0A%3Cg id=%22Hide - 16px%22%3E%0A%3Cg id=%22Vector%22%3E%0A%3Cpath d=%22M2.17578 2.17578C2.41008 1.94149 2.78976 1.94153 3.02409 2.17578L7.22396 6.37565L7.22526 6.375L9.62565 8.77539L9.62435 8.77604L13.8242 12.9759C14.0585 13.2102 14.0585 13.5899 13.8242 13.8242C13.5899 14.0585 13.2102 14.0585 12.9759 13.8242L10.6992 11.5475C9.94178 11.9386 9.04514 12.1999 7.99935 12.1999C4.87066 12.1998 3.07374 9.86923 2.36068 8.68034C2.10732 8.25782 2.10731 7.74218 2.36068 7.31966C2.71659 6.72624 3.34209 5.84774 4.26888 5.11719L2.17578 3.02409C1.94153 2.78976 1.94149 2.41008 2.17578 2.17578ZM5.1263 5.97461C4.3061 6.58566 3.73444 7.36309 3.38997 7.9375C3.375 7.96246 3.37044 7.98335 3.37044 8C3.37044 8.01668 3.37494 8.03813 3.38997 8.06315C4.04792 9.16015 5.53248 10.9999 7.99935 11C8.66957 11 9.26724 10.8637 9.79557 10.6439L8.77539 9.6237C8.5406 9.73595 8.27824 9.80011 8.00065 9.80013C7.00651 9.80013 6.20052 8.99414 6.20052 8C6.20052 7.72228 6.26397 7.45949 6.3763 7.22461L5.1263 5.97461Z%22 fill-rule=%22evenodd%22 clip-rule=%22evenodd%22 fill=%22%23EDEDEE%22/%3E%0A%3Cpath d=%22M8.00065 3.80013C11.1293 3.80026 12.9263 6.13079 13.6393 7.31966C13.8927 7.74218 13.8927 8.25782 13.6393 8.68034C13.4106 9.06177 13.0701 9.56068 12.61 10.0625L11.7611 9.21419C12.1257 8.8104 12.4072 8.40143 12.61 8.06315C12.6251 8.03813 12.6296 8.01668 12.6296 8C12.6296 7.98335 12.625 7.96245 12.61 7.9375C11.9522 6.84056 10.4678 5.00013 8.00065 5C7.85242 5 7.70756 5.00681 7.56641 5.01953L6.5293 3.98242C6.98256 3.86641 7.47277 3.80013 8.00065 3.80013Z%22 fill=%22%23EDEDEE%22/%3E%0A%3C/g%3E%0A%3C/g%3E%0A%3C/svg%3E")}
+.mi-bookmark{-webkit-mask-image:url("data:image/svg+xml,%3Csvg preserveAspectRatio=%22none%22 overflow=%22visible%22 style=%22display: block;%22 width=%2216%22 height=%2216%22 viewBox=%220 0 16 16%22 fill=%22none%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%0A%3Cg id=%22Menu Icons/Bookmark - 16px%22%3E%0A%3Cpath id=%22Vector%22 d=%22M11.3337 1.33333C11.8858 1.33351 12.3337 1.78116 12.3337 2.33333V13.3001C12.3334 14.1267 11.3866 14.5959 10.7282 14.096L8.60514 12.4837C8.2477 12.2124 7.75262 12.2124 7.39518 12.4837L5.27116 14.096C4.61275 14.5959 3.66689 14.1267 3.66667 13.3001V2.33333C3.66667 1.78105 4.11438 1.33333 4.66667 1.33333H11.3337ZM4.68815 2.47396V13.1654L7.40202 11.1429C7.75653 10.8788 8.24282 10.8788 8.59733 11.1429L11.3112 13.1654V2.47396H4.68815Z%22 fill-rule=%22evenodd%22 clip-rule=%22evenodd%22 fill=%22%23EDEDEE%22/%3E%0A%3C/g%3E%0A%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg preserveAspectRatio=%22none%22 overflow=%22visible%22 style=%22display: block;%22 width=%2216%22 height=%2216%22 viewBox=%220 0 16 16%22 fill=%22none%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%0A%3Cg id=%22Menu Icons/Bookmark - 16px%22%3E%0A%3Cpath id=%22Vector%22 d=%22M11.3337 1.33333C11.8858 1.33351 12.3337 1.78116 12.3337 2.33333V13.3001C12.3334 14.1267 11.3866 14.5959 10.7282 14.096L8.60514 12.4837C8.2477 12.2124 7.75262 12.2124 7.39518 12.4837L5.27116 14.096C4.61275 14.5959 3.66689 14.1267 3.66667 13.3001V2.33333C3.66667 1.78105 4.11438 1.33333 4.66667 1.33333H11.3337ZM4.68815 2.47396V13.1654L7.40202 11.1429C7.75653 10.8788 8.24282 10.8788 8.59733 11.1429L11.3112 13.1654V2.47396H4.68815Z%22 fill-rule=%22evenodd%22 clip-rule=%22evenodd%22 fill=%22%23EDEDEE%22/%3E%0A%3C/g%3E%0A%3C/svg%3E")}
+.mi-move{-webkit-mask-image:url("data:image/svg+xml,%3Csvg preserveAspectRatio=%22none%22 overflow=%22visible%22 style=%22display: block;%22 width=%2216%22 height=%2216%22 viewBox=%220 0 16 16%22 fill=%22none%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%0A%3Cg id=%22Move - 16px%22%3E%0A%3Cg id=%22Vector%22%3E%0A%3Cpath d=%22M15.0002 10.333C15.0012 10.4711 14.9594 10.6065 14.8804 10.7198L13.0002 13.3864C12.7879 13.6856 12.374 13.7572 12.0737 13.5466C11.9282 13.4446 11.8291 13.2888 11.799 13.1136C11.769 12.9384 11.8103 12.7583 11.9136 12.6136L13.0464 10.9919C13.0097 10.9971 12.9721 10.9997 12.9338 10.9997H7.06657C6.66167 10.9996 6.3335 10.7012 6.3335 10.333C6.3335 9.96492 6.66167 9.66649 7.06657 9.66637L12.9338 9.66637C12.9585 9.66638 12.9832 9.66744 13.0073 9.66963L11.8003 8.06676C11.5794 7.77221 11.6392 7.35409 11.9338 7.13317C12.2283 6.91251 12.6458 6.97224 12.8667 7.26663L14.8667 9.9333C14.9532 10.0486 15.0001 10.1889 15.0002 10.333Z%22 fill=%22white%22/%3E%0A%3Cpath d=%22M0.999838 5.33444C0.998789 5.19634 1.04064 5.061 1.11963 4.94772L2.99984 2.28105C3.21206 1.98189 3.62598 1.91029 3.92627 2.1209C4.07182 2.22289 4.17091 2.37868 4.20101 2.55384C4.23105 2.72905 4.18967 2.90914 4.08643 3.05384L2.95361 4.67559C2.99033 4.67043 3.02795 4.66779 3.06624 4.66777L8.93343 4.66777C9.33833 4.66789 9.6665 4.96633 9.6665 5.33444C9.6665 5.70256 9.33833 6.00099 8.93343 6.00111L3.06624 6.00111C3.04148 6.0011 3.0168 6.00004 2.99268 5.99785L4.19971 7.60072C4.42062 7.89527 4.3608 8.3134 4.06624 8.53431C3.77173 8.75497 3.35416 8.69524 3.1333 8.40085L1.1333 5.73418C1.04681 5.61886 0.999903 5.47858 0.999838 5.33444Z%22 fill=%22white%22/%3E%0A%3C/g%3E%0A%3C/g%3E%0A%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg preserveAspectRatio=%22none%22 overflow=%22visible%22 style=%22display: block;%22 width=%2216%22 height=%2216%22 viewBox=%220 0 16 16%22 fill=%22none%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%0A%3Cg id=%22Move - 16px%22%3E%0A%3Cg id=%22Vector%22%3E%0A%3Cpath d=%22M15.0002 10.333C15.0012 10.4711 14.9594 10.6065 14.8804 10.7198L13.0002 13.3864C12.7879 13.6856 12.374 13.7572 12.0737 13.5466C11.9282 13.4446 11.8291 13.2888 11.799 13.1136C11.769 12.9384 11.8103 12.7583 11.9136 12.6136L13.0464 10.9919C13.0097 10.9971 12.9721 10.9997 12.9338 10.9997H7.06657C6.66167 10.9996 6.3335 10.7012 6.3335 10.333C6.3335 9.96492 6.66167 9.66649 7.06657 9.66637L12.9338 9.66637C12.9585 9.66638 12.9832 9.66744 13.0073 9.66963L11.8003 8.06676C11.5794 7.77221 11.6392 7.35409 11.9338 7.13317C12.2283 6.91251 12.6458 6.97224 12.8667 7.26663L14.8667 9.9333C14.9532 10.0486 15.0001 10.1889 15.0002 10.333Z%22 fill=%22white%22/%3E%0A%3Cpath d=%22M0.999838 5.33444C0.998789 5.19634 1.04064 5.061 1.11963 4.94772L2.99984 2.28105C3.21206 1.98189 3.62598 1.91029 3.92627 2.1209C4.07182 2.22289 4.17091 2.37868 4.20101 2.55384C4.23105 2.72905 4.18967 2.90914 4.08643 3.05384L2.95361 4.67559C2.99033 4.67043 3.02795 4.66779 3.06624 4.66777L8.93343 4.66777C9.33833 4.66789 9.6665 4.96633 9.6665 5.33444C9.6665 5.70256 9.33833 6.00099 8.93343 6.00111L3.06624 6.00111C3.04148 6.0011 3.0168 6.00004 2.99268 5.99785L4.19971 7.60072C4.42062 7.89527 4.3608 8.3134 4.06624 8.53431C3.77173 8.75497 3.35416 8.69524 3.1333 8.40085L1.1333 5.73418C1.04681 5.61886 0.999903 5.47858 0.999838 5.33444Z%22 fill=%22white%22/%3E%0A%3C/g%3E%0A%3C/g%3E%0A%3C/svg%3E")}
+.mi-close{-webkit-mask-image:url("data:image/svg+xml,%3Csvg preserveAspectRatio=%22none%22 overflow=%22visible%22 style=%22display: block;%22 width=%2216%22 height=%2216%22 viewBox=%220 0 16 16%22 fill=%22none%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%0A%3Cg id=%22Close - 16px%22%3E%0A%3Cpath id=%22Vector%22 d=%22M8.93712 7.99943L11.8 5.14238C12.0611 4.88123 12.0611 4.45783 11.8 4.19668C11.539 3.93554 11.1157 3.93554 10.8546 4.19668L7.99835 7.0604L5.14209 4.19668C4.88101 3.93554 4.45773 3.93554 4.19666 4.19668C3.93558 4.45783 3.93558 4.88123 4.19666 5.14238L7.05958 7.99943L4.19666 10.8565C4.07061 10.9815 3.99972 11.1518 3.99972 11.3293C3.99972 11.5069 4.07061 11.6771 4.19666 11.8022C4.32167 11.9283 4.49185 11.9992 4.66937 11.9992C4.8469 11.9992 5.01707 11.9283 5.14209 11.8022L7.99835 8.93847L10.8546 11.8022C10.9796 11.9283 11.1498 11.9992 11.3273 11.9992C11.5049 11.9992 11.675 11.9283 11.8 11.8022C11.9261 11.6771 11.997 11.5069 11.997 11.3293C11.997 11.1518 11.9261 10.9815 11.8 10.8565L8.93712 7.99943Z%22 fill=%22%23C0C0C4%22/%3E%0A%3C/g%3E%0A%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg preserveAspectRatio=%22none%22 overflow=%22visible%22 style=%22display: block;%22 width=%2216%22 height=%2216%22 viewBox=%220 0 16 16%22 fill=%22none%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%0A%3Cg id=%22Close - 16px%22%3E%0A%3Cpath id=%22Vector%22 d=%22M8.93712 7.99943L11.8 5.14238C12.0611 4.88123 12.0611 4.45783 11.8 4.19668C11.539 3.93554 11.1157 3.93554 10.8546 4.19668L7.99835 7.0604L5.14209 4.19668C4.88101 3.93554 4.45773 3.93554 4.19666 4.19668C3.93558 4.45783 3.93558 4.88123 4.19666 5.14238L7.05958 7.99943L4.19666 10.8565C4.07061 10.9815 3.99972 11.1518 3.99972 11.3293C3.99972 11.5069 4.07061 11.6771 4.19666 11.8022C4.32167 11.9283 4.49185 11.9992 4.66937 11.9992C4.8469 11.9992 5.01707 11.9283 5.14209 11.8022L7.99835 8.93847L10.8546 11.8022C10.9796 11.9283 11.1498 11.9992 11.3273 11.9992C11.5049 11.9992 11.675 11.9283 11.8 11.8022C11.9261 11.6771 11.997 11.5069 11.997 11.3293C11.997 11.1518 11.9261 10.9815 11.8 10.8565L8.93712 7.99943Z%22 fill=%22%23C0C0C4%22/%3E%0A%3C/g%3E%0A%3C/svg%3E")}
+.mi-filter{-webkit-mask-image:url("data:image/svg+xml,%3Csvg preserveAspectRatio=%22none%22 overflow=%22visible%22 style=%22display: block;%22 width=%2216%22 height=%2216%22 viewBox=%220 0 16 16%22 fill=%22none%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%0A%3Cg id=%22Filter %5BNEW%5D - 16px%22%3E%0A%3Cpath id=%22Vector%22 d=%22M4.67 4H11.3367L7.99667 8.2L4.67 4ZM2.83667 3.74C4.18333 5.46667 6.67 8.66667 6.67 8.66667V12.6667C6.67 13.0333 6.97 13.3333 7.33667 13.3333H8.67C9.03667 13.3333 9.33667 13.0333 9.33667 12.6667V8.66667C9.33667 8.66667 11.8167 5.46667 13.1633 3.74C13.5033 3.3 13.19 2.66667 12.6367 2.66667H3.36333C2.81 2.66667 2.49667 3.3 2.83667 3.74Z%22 fill=%22%23C0C0C4%22/%3E%0A%3C/g%3E%0A%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg preserveAspectRatio=%22none%22 overflow=%22visible%22 style=%22display: block;%22 width=%2216%22 height=%2216%22 viewBox=%220 0 16 16%22 fill=%22none%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%0A%3Cg id=%22Filter %5BNEW%5D - 16px%22%3E%0A%3Cpath id=%22Vector%22 d=%22M4.67 4H11.3367L7.99667 8.2L4.67 4ZM2.83667 3.74C4.18333 5.46667 6.67 8.66667 6.67 8.66667V12.6667C6.67 13.0333 6.97 13.3333 7.33667 13.3333H8.67C9.03667 13.3333 9.33667 13.0333 9.33667 12.6667V8.66667C9.33667 8.66667 11.8167 5.46667 13.1633 3.74C13.5033 3.3 13.19 2.66667 12.6367 2.66667H3.36333C2.81 2.66667 2.49667 3.3 2.83667 3.74Z%22 fill=%22%23C0C0C4%22/%3E%0A%3C/g%3E%0A%3C/svg%3E")}
+
 @media (min-width:840px){.trig-wrap .dp-panel{max-width:none;width:max-content}}
 @media (max-width:839px){.trig-wrap{position:static}}
 @media (max-width:760px){.c-host,.th.c-host,.c-status,.th.c-status{display:none}.cards .card:nth-child(n+3){display:none}}
@@ -198,7 +265,7 @@ svg{flex:none}
 .cell.band-mid::before{display:block;background:var(--in-range)}
 .cell.band-start::before{display:block;left:50%;background:var(--in-range)}
 .cell.band-end::before{display:block;right:50%;background:var(--in-range)}
-.cell.pv-mid::before,.cell.pv-start::before,.cell.pv-end::before{display:block;background:var(--in-range);opacity:.6;border-top:1px dashed var(--com-active);border-bottom:1px dashed var(--com-active)}
+.cell.pv-mid::before,.cell.pv-start::before,.cell.pv-end::before{display:block;background:var(--in-range)}
 .cell.pv-start::before{left:50%}
 .cell.pv-end::before{right:50%}
 .out{color:var(--text-disabled)}
@@ -206,7 +273,7 @@ svg{flex:none}
 .day:hover{background:var(--com-hover)}
 .day.is-today{color:var(--text-brand)}
 .day.is-disabled{color:var(--text-disabled);cursor:not-allowed;background:none}
-.day.is-hover-end{border:1px dashed var(--com-active)}
+.day.is-hover-end{border-color:var(--com-active);background:var(--menu-selected);color:var(--text-white)}
 .day.is-selected{border-color:var(--com-active);background:var(--menu-selected);color:var(--text-white)}
 .day.is-error{background:var(--error-highlight);border-color:var(--error-main);color:var(--text-primary)}
 .day:focus-visible{outline:2px solid var(--com-active);outline-offset:-2px}
@@ -319,16 +386,22 @@ details.scen li{margin:2px 0}
         </div>
       </div>
 
-      <!-- Filter toolbar (golden Alerts: search L-40, filter button, time select L-40 with calendar icon) -->
-      <div class="filter-bar">
+      <!-- Table header (DS3 Patterns "New Table header" 29467:14037): filter toolbar + table actions in one row,
+           Bulk row when rows are checked, selections row below -->
+      <div class="filter-bar tbl-head" id="tbl-head">
+       <div class="th-main" id="th-default">
         <div class="filter-inputs" role="toolbar" aria-label="Filters">
-          <div class="control search" id="search" role="search">
-            <i class="ico ico-search" aria-hidden="true"></i>
-            <button type="button" class="sr-only" id="search-open">Search alerts</button>
-            <input type="text" id="search-input" placeholder="Search for Alert Name, Alert ID, Hostname, Username, Network, Process, Group" aria-label="Search alerts" tabindex="-1">
-            <button type="button" class="s-clear" id="search-clear" aria-label="Clear search"><img class="i16" src="kit/icons/page/imgClose16Px.svg" alt=""></button>
+          <div class="sf" id="sf">
+            <button type="button" class="btn filter-btn sf-open" id="search-open" aria-label="Search alerts" aria-expanded="false" aria-controls="search"><i class="ico ico-search"></i></button>
+            <button class="btn filter-btn" type="button" id="filter-btn" aria-label="Filters, 2 applied"><img class="i16" src="kit/icons/page/imgFilterNew16Px.svg" alt=""><span class="counter">2</span></button>
+            <div class="control sf-field" id="search" role="search">
+              <i class="ico ico-search" aria-hidden="true"></i>
+              <input type="text" id="search-input" placeholder="Search alert name, ID, host or user" aria-label="Search alerts">
+              <button type="button" class="s-clear" id="search-clear" aria-label="Clear search"><i class="mi mi-close"></i></button>
+              <span class="sf-div" aria-hidden="true"></span>
+              <button type="button" class="sf-filter" id="sf-filter" aria-label="Filters, 2 applied"><img class="i16" src="kit/icons/page/imgFilterNew16Px.svg" alt=""><span class="counter">2</span></button>
+            </div>
           </div>
-          <button class="btn filter-btn" type="button" aria-label="Filters, 2 applied"><img class="i16" src="kit/icons/page/imgFilterNew16Px.svg" alt=""><span class="counter">2</span></button>
           <div class="fb-wrap trig-wrap">
             <div class="control select dp-trigger" id="time-control">
               <img class="i16" src="kit/icons/page/imgCalendarToday16Px.svg" alt="">
@@ -411,17 +484,23 @@ details.scen li{margin:2px 0}
         </div>
       </div>
 
+          <button type="button" class="btn btn-ghost hide-sel" id="hide-sel" aria-controls="selections" aria-expanded="true" title="Hide Selections"><i class="mi mi-hide"></i><span>Hide Selections</span></button>
         </div>
-        <div class="selections" id="selections" aria-label="Applied filters"></div>
+        <div class="th-right">
+          <button class="btn btn-icon-40g" type="button" aria-label="Customize columns" title="Customize columns"><i class="mi mi-columns"></i></button>
+          <div class="th-actions" id="tbl-actions" aria-label="Table actions"></div>
+        </div>
+       </div>
+       <div class="th-main bulk" id="th-bulk" hidden>
+         <span class="bulk-count" id="bulk-count" aria-live="polite"></span>
+         <div class="th-actions" id="bulk-actions" aria-label="Actions for selected alerts"></div>
+       </div>
+       <div class="selections" id="selections" aria-label="Applied filters"></div>
       </div>
 
-      <!-- List: kit table (the golden Alerts card list is not in the kit yet) -->
-      <div class="list-bar">
-        <span class="caption note" id="results-line"></span>
-        <button class="btn btn-ghost btn-h40" type="button">Customize Columns<img class="i16" src="kit/icons/page/imgChevronDown16Px1.svg" alt=""></button>
-      </div>
       <div class="table" role="table" aria-label="Alerts (mock data)">
         <div class="thead" role="row">
+          <div class="th-check" role="columnheader"><input type="checkbox" class="cb" id="cb-all" aria-label="Select all alerts"></div>
           <div class="th c-time" role="columnheader" style="width:220px"><span class="label">Last Seen</span><span class="btn btn-icon-24"><img class="i16" src="kit/icons/page/imgFilterNew16Px1.svg" alt=""></span></div>
           <div class="th" role="columnheader" style="flex:1;min-width:0"><span class="label">Alert Name</span><span class="btn btn-icon-24"><img class="i16" src="kit/icons/page/imgFilterNew16Px1.svg" alt=""></span></div>
           <div class="th" role="columnheader" style="width:120px"><span class="label">Severity</span><span class="btn btn-icon-24"><img class="i16" src="kit/icons/page/imgFilterNew16Px1.svg" alt=""></span></div>
@@ -433,6 +512,7 @@ details.scen li{margin:2px 0}
       <div class="table-footer">
         <button class="btn btn-link" type="button"><img class="i16" src="kit/icons/page/imgReload16Px.svg" alt="">Refresh</button>
         <div class="dt" style="font-size:12px"><span class="d" style="line-height:18px">Updated:</span><span style="color:var(--text-primary)" id="upd-d"></span><span style="color:var(--text-secondary);display:inline-flex;gap:4px"><span id="upd-t"></span><span>UTC</span></span></div>
+        <span class="caption note" id="results-line"></span>
         <span class="count" id="results-count"></span>
       </div>
     </div>
@@ -450,6 +530,13 @@ details.scen li{margin:2px 0}
     <button type="button" id="layout-2" aria-pressed="false">2 months</button>
   </div>
   <div class="caption ctl-note" id="layout-note">Works while the panel is open. Under 840px wide the panel always shows 1 month.</div>
+  <div class="caption" id="act-label" style="margin:12px 0 6px;color:var(--text-label)">Table actions (right side)</div>
+  <div class="seg-ctl" role="group" aria-labelledby="act-label">
+    <button type="button" id="act-1" aria-pressed="false">1</button>
+    <button type="button" id="act-2" aria-pressed="false">2</button>
+    <button type="button" id="act-3" aria-pressed="true">3</button>
+    <button type="button" id="act-4" aria-pressed="false">4</button>
+  </div>
   <h3 class="subtitle2">Scenarios to try</h3>
       <details class="scen" open><summary>1. Apply a preset</summary><ol class="caption">
         <li>Open the time trigger, click <b>Last 4 hours</b>.</li>
@@ -484,9 +571,12 @@ details.scen li{margin:2px 0}
         <li>Click From: the month part is selected. Type <span class="kbd">D</span> or <span class="kbd">1</span><span class="kbd">2</span>: Dec, then the day, then the year.</li>
         <li>Type <span class="kbd">J</span>: the list shows Jan, Jun, Jul. <span class="kbd">U</span><span class="kbd">L</span> narrows to Jul and moves on.</li>
         <li>Pasting "Dec 8, 2026" or "8.12.2026" fills all three. Feb 31: "Enter a valid date (Mon DD, YYYY)."</li></ol></details>
-      <details class="scen"><summary>Search</summary><ol class="caption">
-        <li>Search is an icon button. Click it: the field expands into the filter bar.</li>
-        <li>Leave it empty and click away (or <span class="kbd">Esc</span>): it collapses back. With text it stays open, with ✕ to clear.</li></ol></details>
+      <details class="scen"><summary>Table header: search, actions, bulk</summary><ol class="caption">
+        <li>One row holds the filters on the left and the table actions on the right: Customize columns (icon) + the actions (switch 1–4 above). 4 or more: all but the last two go into ⋯. When the row runs short of room (try 1366px, or open search), Hide Selections folds to an icon first, then a 3rd action moves into ⋯.</li>
+        <li>The time trigger keeps one width (272px) in every state, so nothing shifts. While you type a range it shows dates only; times are set in the panel.</li>
+        <li>Search is an icon next to the filter button. Click it: the field opens in the filter button's place, and the filter button moves into the end of the field (with its counter). Empty + click away or <span class="kbd">Esc</span> folds it back.</li>
+        <li>Check rows in the table: the row turns into Bulk: "N Selected" with Assign, Change status and Delete (danger). Delete removes the rows (mock).</li>
+        <li><b>Hide Selections</b> hides the chips row; Save Filters and Clear All live in that row.</li></ol></details>
       <details class="scen"><summary>8. Future is blocked</summary><ol class="caption">
         <li>Days after today are disabled; › stops at the current month.</li>
         <li>Pick today as the end and type a time later than now: "Can't be later than now."</li></ol></details>
@@ -563,7 +653,10 @@ let layoutMonths=1;
 let viewIdx=monthIdx(now());      // left-most visible month index (y*12+m)
 let focusDay=dayStart(now());
 let hoverDay=null;
-let showTime=false;               // time row hidden by default: ranges are whole days
+let showTime=false;
+const selected=new Set(), deleted=new Set();   // table rows (mock)
+let actionCount=3;
+let selHidden=false;              // chips row folded               // time row hidden by default: ranges are whole days
 let otherFilters=[{id:"sev",label:"Severity",value:"High"},{id:"st",label:"Status",value:"Open"}];
 
 const narrowMQ=window.matchMedia("(max-width: 839px)");
@@ -646,22 +739,29 @@ function renderApplied(){
   renderTriggerLabel();
   // selections row
   const sel=$("selections"); sel.innerHTML="";
+  const left=document.createElement("div");left.className="sel-chips";
+  const chips=document.createElement("div");chips.className="chips";left.appendChild(chips);sel.appendChild(left);
   const tc=document.createElement("button");
   tc.type="button";tc.className="chip";tc.id="chip-time";
   tc.setAttribute("aria-label","Time range: "+t+". Open the time range picker");
   tc.innerHTML='<b>Time range:</b><span class="cv"></span>';
   tc.querySelector(".cv").textContent=t;
   tc.addEventListener("click",()=>{ if(!isOpen) openPanel(); });
-  sel.appendChild(tc);
+  chips.appendChild(tc);
   otherFilters.forEach(f=>{
     const c=document.createElement("span");c.className="chip";c.style.cursor="default";
     c.innerHTML='<b></b><span class="cv"></span><button type="button" class="x" id="chip-x-'+f.id+'"><img class="i16" src="kit/icons/page/imgClose16Px.svg" alt=""></button>';
     c.querySelector("b").textContent=f.label+":";c.querySelector(".cv").textContent=f.value;
     const x=c.querySelector(".x");x.setAttribute("aria-label","Remove "+f.label+" filter");
     x.addEventListener("click",()=>{otherFilters=otherFilters.filter(o=>o.id!==f.id);renderApplied();trigger.focus();});
-    sel.appendChild(c);
+    chips.appendChild(c);
   });
-  const clr=document.createElement("button");clr.type="button";clr.className="btn btn-link";clr.id="clear-filters";clr.textContent="Clear filters";
+  const save=document.createElement("button");save.type="button";save.className="btn btn-ghost sel-save";save.id="save-filters";
+  save.innerHTML='<i class="mi mi-bookmark"></i>Save Filters';
+  save.addEventListener("click",()=>announce("Save Filters isn't part of this prototype."));
+  left.appendChild(save);
+  ["filter-btn","sf-filter"].forEach(id=>{const b=$(id);b.querySelector(".counter").textContent=otherFilters.length;b.querySelector(".counter").hidden=!otherFilters.length;b.setAttribute("aria-label","Filters, "+otherFilters.length+" applied");});
+  const clr=document.createElement("button");clr.type="button";clr.className="btn sel-clear";clr.id="clear-filters";clr.innerHTML='<i class="mi mi-close"></i>Clear All';
   clr.addEventListener("click",()=>{
     if(isOpen) closePanel(false);
     otherFilters=[];applied={kind:"preset",id:DEFAULT_PRESET};renderApplied();
@@ -681,22 +781,28 @@ function renderResults(){
   const hosts=["prod-web-01","fin-laptop-22","api-gateway","dc-02","hr-desktop-07"];
   const st=["Open","In Progress","Open","Open","Close"];
   const span=r.end-r.start;
+  selected.clear();
+  let shown=0;
   for(let i=0;i<5;i++){
+    if(deleted.has(i)) continue;
+    shown++;
     const t=r.end-Math.round(span*(i*0.21+0.03));
-    const d=document.createElement("div");d.className="trow";d.setAttribute("role","row");
-    d.innerHTML='<div class="td c-time" role="cell" style="width:220px"><span class="dt"><span class="d"></span><span class="t"><span></span><span>UTC</span></span></span></div>'
+    const d=document.createElement("div");d.className="trow";d.setAttribute("role","row");d.dataset.i=i;
+    d.innerHTML='<div class="td-check" role="cell"><input type="checkbox" class="cb" aria-label="Select '+names[i]+'"></div>'
+      +'<div class="td c-time" role="cell" style="width:220px"><span class="dt"><span class="d"></span><span class="t"><span></span><span>UTC</span></span></span></div>'
       +'<div class="td" role="cell" style="flex:1;min-width:0"><span class="ellipsis"></span></div>'
       +'<div class="td" role="cell" style="width:120px"><span class="sev sev-sm"></span></div>'
       +'<div class="td c-host" role="cell" style="width:160px"><img class="i16" src="kit/icons/page/imgHosts16Px.svg" alt=""><span class="ellipsis"></span></div>'
       +'<div class="td c-status" role="cell" style="width:120px"></div>';
     d.querySelector(".dt .d").textContent=fmtDate(t);d.querySelector(".dt .t span").textContent=hms(t);
-    d.children[1].firstChild.textContent=names[i];
+    d.children[2].firstChild.textContent=names[i];
     const sv=d.querySelector(".sev");sv.classList.add("sev-"+sev[i][1]);sv.textContent=sev[i][0];
-    d.children[3].lastChild.textContent=hosts[i];
-    d.children[4].textContent=st[i];
+    d.children[4].lastChild.textContent=hosts[i];
+    d.children[5].textContent=st[i];
     rows.appendChild(d);
   }
-  $("results-count").textContent="1-5 of 5";
+  $("results-count").textContent=shown?"1-"+shown+" of "+shown:"0 of 0";
+  updateBulk();
 }
 /* ---- tooltip ---- */
 function showTip(){ if(isOpen) return; tooltip.textContent=fullText(applied); tooltip.hidden=false; }
@@ -1334,17 +1440,102 @@ guideBtn.addEventListener("click",()=>{guide.hidden=!guide.hidden;guideBtn.setAt
 function tick(){const n=now();$("now-line").textContent="Now (UTC): "+rDate(n,true)+" "+hm(n)+". Presets compute from the real current time.";}
 tick();setInterval(tick,15000);
 
-/* ---- search: icon button that expands ---- */
-const search=$("search"), sIn=$("search-input");
-function openSearch(){ if(search.classList.contains("open"))return; search.classList.add("open"); sIn.tabIndex=0; $("search-open").hidden=true; sIn.focus(); }
-function collapseSearch(){ if(sIn.value.trim())return; search.classList.remove("open"); sIn.tabIndex=-1; $("search-open").hidden=false; }
-search.addEventListener("mousedown",ev=>{ if(!search.classList.contains("open")){ev.preventDefault();openSearch();} });
+/* ---- search + filter slot: the search icon opens a field in the filter button's place ---- */
+const sf=$("sf"), sIn=$("search-input"), sField=$("search");
+function openSearch(){ if(sf.classList.contains("open"))return; sf.classList.add("open"); $("search-open").setAttribute("aria-expanded","true"); fitBar(); sIn.focus(); }
+function collapseSearch(focusBack){ if(sIn.value.trim())return; sf.classList.remove("open"); $("search-open").setAttribute("aria-expanded","false"); fitBar(); if(focusBack)$("search-open").focus(); }
 $("search-open").addEventListener("click",openSearch);
-sIn.addEventListener("input",()=>search.classList.toggle("has-value",sIn.value!==""));
-sIn.addEventListener("keydown",ev=>{ if(ev.key==="Escape"){ sIn.value="";search.classList.remove("has-value");collapseSearch();$("search-open").focus(); } });
-sIn.addEventListener("blur",()=>setTimeout(()=>{ if(!search.contains(document.activeElement)) collapseSearch(); },0));
-$("search-clear").addEventListener("mousedown",ev=>ev.preventDefault());
-$("search-clear").addEventListener("click",()=>{ sIn.value="";search.classList.remove("has-value");sIn.focus(); });
+sIn.addEventListener("input",()=>sField.classList.toggle("has-value",sIn.value!==""));
+sIn.addEventListener("keydown",ev=>{ if(ev.key==="Escape"){ sIn.value="";sField.classList.remove("has-value");collapseSearch(true); } });
+sField.addEventListener("focusout",ev=>{ if(!sField.contains(ev.relatedTarget)) setTimeout(()=>collapseSearch(false),0); });
+$("search-clear").addEventListener("click",()=>{ sIn.value="";sField.classList.remove("has-value");sIn.focus(); });
+$("sf-filter").addEventListener("click",()=>announce("The filter panel isn't part of this prototype."));
+$("filter-btn").addEventListener("click",()=>announce("The filter panel isn't part of this prototype."));
+
+/* ---- table actions (up to 3, right side) and Bulk row ---- */
+const ACTIONS={
+  1:[{t:"Export",i:"ico ico-export",k:""}],
+  2:[{t:"Export",i:"ico ico-export",k:""},{t:"New exclusion",i:"mi mi-plus",k:"primary"}],
+  3:[{t:"Run playbook",i:"mi mi-move",k:""},{t:"Export",i:"ico ico-export",k:""},{t:"New exclusion",i:"mi mi-plus",k:"primary"}],
+  4:[{t:"Assign owner",i:"mi mi-user",k:""},{t:"Run playbook",i:"mi mi-move",k:""},{t:"Export",i:"ico ico-export",k:""},{t:"New exclusion",i:"mi mi-plus",k:"primary"}]
+};
+let overflowN=0;   // how many actions sit in ⋯ right now (set by fitBar)
+const BULK=[{t:"Assign",i:"mi mi-user",k:""},{t:"Change status",i:"mi mi-status",k:""},{t:"Delete",i:"mi mi-delete",k:"danger",del:true}];
+function actBtn(a,onClick){
+  const b=document.createElement("button");b.type="button";b.className="btn-tbar"+(a.k?" "+a.k:"");
+  b.innerHTML='<i class="'+a.i+'" aria-hidden="true"></i><span></span>';b.lastChild.textContent=a.t;
+  b.addEventListener("click",onClick);return b;
+}
+let closeMore=()=>{};
+document.addEventListener("pointerdown",ev=>{if(!ev.target.closest(".more-wrap"))closeMore();});
+function renderActions(){
+  const box=$("tbl-actions");box.innerHTML="";
+  const list=ACTIONS[actionCount], say=a=>()=>announce(a.t+" isn't part of this prototype.");
+  // rule: 4 or more → ⋯ holds all but the last two; 3 → ⋯ only when the row has no room (fitBar)
+  const extra=list.slice(0,overflowN), visible=list.slice(overflowN);
+  if(extra.length){
+    const w=document.createElement("div");w.className="more-wrap";
+    const mb=document.createElement("button");mb.type="button";mb.className="btn-tbar icon";mb.id="more-actions";mb.setAttribute("aria-label","More actions");mb.setAttribute("aria-haspopup","menu");mb.setAttribute("aria-expanded","false");mb.innerHTML='<i class="mi mi-more"></i>';
+    const mm=document.createElement("div");mm.className="more-menu";mm.id="more-menu";mm.setAttribute("role","menu");mm.hidden=true;
+    const close=()=>{mm.hidden=true;mb.setAttribute("aria-expanded","false");};closeMore=close;
+    extra.forEach(a=>{const it=document.createElement("button");it.type="button";it.setAttribute("role","menuitem");it.innerHTML='<i class="'+a.i+'" aria-hidden="true"></i><span></span>';it.lastChild.textContent=a.t;it.addEventListener("click",()=>{close();say(a)();mb.focus();});mm.appendChild(it);});
+    mb.addEventListener("click",()=>{const open=mm.hidden;mm.hidden=!open;mb.setAttribute("aria-expanded",String(open));if(open)mm.querySelector("button").focus();});
+    mm.addEventListener("keydown",ev=>{if(ev.key==="Escape"){ev.preventDefault();close();mb.focus();}});
+    w.appendChild(mb);w.appendChild(mm);box.appendChild(w);
+  }
+  visible.forEach(a=>box.appendChild(actBtn(a,say(a))));
+  const bb=$("bulk-actions");bb.innerHTML="";
+  BULK.forEach(a=>bb.appendChild(actBtn(a,()=>{
+    if(a.del){const n=selected.size;selected.forEach(i=>deleted.add(i));renderResults();announce(n+" alert"+(n>1?"s":"")+" deleted (mock).");$("cb-all").focus();}
+    else announce(a.t+" for "+selected.size+" selected isn't part of this prototype.");
+  })));
+}
+function updateBulk(){
+  const rows=[...document.querySelectorAll("#results-rows .trow")];
+  rows.forEach(r=>{const on=selected.has(+r.dataset.i);r.classList.toggle("checked",on);r.querySelector(".cb").checked=on;});
+  const all=$("cb-all"), n=selected.size;
+  all.checked=n>0&&n===rows.length;all.indeterminate=n>0&&n<rows.length;all.disabled=!rows.length;
+  const bulk=n>0;
+  if(bulk&&isOpen) closePanel(false);
+  $("th-default").hidden=bulk;$("th-bulk").hidden=!bulk;
+  $("bulk-count").textContent=n+" Selected";
+  $("selections").hidden=bulk||selHidden;
+  fitBar();
+}
+$("results-rows").addEventListener("change",ev=>{
+  const cb=ev.target.closest(".cb");if(!cb)return;
+  const i=+cb.closest(".trow").dataset.i;
+  cb.checked?selected.add(i):selected.delete(i);updateBulk();
+});
+$("cb-all").addEventListener("change",ev=>{
+  const rows=[...document.querySelectorAll("#results-rows .trow")];
+  if(ev.target.checked) rows.forEach(r=>selected.add(+r.dataset.i)); else selected.clear();
+  updateBulk();
+});
+
+/* ---- fit the bar: first Hide Selections folds to an icon, then actions move into ⋯ ---- */
+const thMain=$("th-default");
+function overflows(){ return thMain.scrollWidth>thMain.clientWidth+1 || thMain.querySelector(".filter-inputs").getBoundingClientRect().right+16>thMain.querySelector(".th-right").getBoundingClientRect().left+1; }
+function fitBar(){
+  if(thMain.hidden) return;
+  const n=ACTIONS[actionCount].length, base=n>=4?n-2:0;
+  thMain.classList.remove("compact");
+  if(overflowN!==base){overflowN=base;renderActions();}
+  if(!overflows()) return;
+  thMain.classList.add("compact");
+  while(overflows()&&n-overflowN>2){overflowN++;renderActions();}
+}
+{const ro=new ResizeObserver(()=>fitBar());ro.observe(thMain);ro.observe(thMain.querySelector(".filter-inputs"));}
+$("search").addEventListener("animationend",fitBar);
+$("hide-sel").addEventListener("click",()=>{
+  selHidden=!selHidden;
+  const t=selHidden?"Show Selections":"Hide Selections";
+  $("hide-sel").lastChild.textContent=t;$("hide-sel").title=t;
+  $("hide-sel").setAttribute("aria-expanded",String(!selHidden));
+  updateBulk();
+});
+[1,2,3,4].forEach(k=>$("act-"+k).addEventListener("click",()=>{actionCount=k;[1,2,3,4].forEach(j=>$("act-"+j).setAttribute("aria-pressed",String(j===k)));overflowN=-1;fitBar();}));
+renderActions();
 
 renderApplied();
 })();
